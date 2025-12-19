@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Rate Overlay</title>
+    <style>
+        /* ============================================
+           OBS OVERLAY STYLES
+           
+           Customize these values to match your stream!
+           ============================================ */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            /* Transparent background for OBS */
+            background: transparent;
+            
+            /* Center content */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            
+            /* Font settings */
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            gap: 10px;
+        }
+
+        /* Heart icon */
+        .heart {
+            font-size: 48px;
+            animation: pulse 1s ease-in-out infinite;
+            margin-bottom: 10px;
+        }
+
+        /* Pulse animation for heart */
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* BPM Value - Main display */
+        #bpm {
+            font-size: 96px;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 
+                2px 2px 4px rgba(0, 0, 0, 0.8),
+                0 0 20px rgba(255, 0, 0, 0.5);
+            line-height: 1;
+        }
+
+        /* BPM Label */
+        .label {
+            font-size: 24px;
+            color: #cccccc;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+            margin-top: 5px;
+        }
+
+        /* Connection indicator */
+        .status {
+            font-size: 12px;
+            color: #888888;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #888888;
+        }
+
+        .status-dot.connected {
+            background: #00ff00;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        /* Heart rate graph container */
+        .graph-container {
+            width: 300px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+        }
+
+        #hrGraph {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Layout modes (controlled via URL params) */
+        .layout-number-only .graph-container {
+            display: none;
+        }
+
+        .layout-graph-only .heart,
+        .layout-graph-only .label,
+        .layout-graph-only .status,
+        .layout-graph-only #bpm {
+            display: none;
+        }
+
+        /* ============================================
+           STYLE VARIANTS (chọn bằng URL ?style=...)
+           ============================================ */
+
+        /* style=minimal → chỉ số to, giữa màn hình */
+        .style-minimal .heart,
+        .style-minimal .label,
+        .style-minimal .status,
+        .style-minimal .graph-container {
+            display: none;
+        }
+        .style-minimal #bpm {
+            font-size: 120px;
+            text-shadow:
+                2px 2px 8px rgba(0, 0, 0, 0.9),
+                0 0 30px rgba(255, 0, 0, 0.8);
+        }
+
+        /* style=compact → icon + số + nhịp ECG nằm ngang, gọn */
+        .style-compact {
+            flex-direction: row;
+            gap: 12px;
+        }
+        .style-compact .heart {
+            font-size: 32px;
+            margin-bottom: 0;
+        }
+        .style-compact #bpm {
+            font-size: 52px;
+        }
+        .style-compact .label {
+            font-size: 18px;
+            margin-top: 0;
+        }
+        .style-compact .status {
+            display: none;
+        }
+        .style-compact .graph-container {
+            width: 200px;
+            height: 60px;
+        }
+
+        /* style=badge → badge nhỏ góc màn hình, phù hợp góc overlay */
+        .style-badge {
+            padding: 8px 14px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.55);
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.9);
+            flex-direction: row;
+            gap: 8px;
+        }
+        .style-badge .heart {
+            font-size: 22px;
+            margin-bottom: 0;
+        }
+        .style-badge #bpm {
+            font-size: 32px;
+        }
+        .style-badge .label {
+            font-size: 14px;
+            margin-top: 0;
+        }
+        .style-badge .graph-container {
+            display: none;
+        }
+        .style-badge .status {
+            display: none;
+        }
+
+        /* style=ecg-only → chỉ waveform ECG full chiều ngang, không số */
+        .style-ecg-only .heart,
+        .style-ecg-only .label,
+        .style-ecg-only .status,
+        .style-ecg-only #bpm {
+            display: none;
+        }
+        .style-ecg-only .graph-container {
+            width: 400px;
+            height: 90px;
+        }
+
+        /* style=gauge → badge tròn, giống đồng hồ nhịp tim */
+        .style-gauge {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            padding: 18px;
+            background: radial-gradient(circle at 30% 30%, #ff8080, #660000);
+            box-shadow:
+                0 0 20px rgba(255, 0, 0, 0.8),
+                0 0 40px rgba(0, 0, 0, 0.9);
+        }
+        .style-gauge .heart {
+            font-size: 32px;
+            margin-bottom: 6px;
+        }
+        .style-gauge #bpm {
+            font-size: 44px;
+        }
+        .style-gauge .label {
+            font-size: 16px;
+        }
+        .style-gauge .graph-container,
+        .style-gauge .status {
+            display: none;
+        }
+
+        /* style=bar → thanh dài ngang với số + nhịp ECG nhỏ */
+        .style-bar {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(0,0,0,0.7), rgba(80,0,0,0.9));
+            box-shadow: 0 0 18px rgba(0, 0, 0, 0.9);
+        }
+        .style-bar .heart {
+            font-size: 24px;
+            margin-bottom: 0;
+        }
+        .style-bar #bpm {
+            font-size: 40px;
+        }
+        .style-bar .label {
+            font-size: 14px;
+            margin-top: 0;
+        }
+        .style-bar .status {
+            display: none;
+        }
+        .style-bar .graph-container {
+            width: 220px;
+            height: 40px;
+        }
+
+        /* style=ticker → số + ECG dài, giống thanh ticker dưới màn hình */
+        .style-ticker {
+            align-items: stretch;
+            padding: 6px 10px;
+            background: rgba(0, 0, 0, 0.6);
+            box-shadow: 0 0 16px rgba(0, 0, 0, 0.9);
+            border-radius: 10px;
+        }
+        .style-ticker .heart {
+            display: none;
+        }
+        .style-ticker #bpm {
+            font-size: 32px;
+            text-align: left;
+        }
+        .style-ticker .label {
+            font-size: 14px;
+            align-self: flex-start;
+            margin-top: 0;
+        }
+        .style-ticker .status {
+            display: none;
+        }
+        .style-ticker .graph-container {
+            width: 100%;
+            height: 60px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Heart icon with pulse animation -->
+        <div class="heart">❤️</div>
+        
+        <!-- BPM Value -->
+        <div id="bpm">--</div>
+        
+        <!-- BPM Label -->
+        <div class="label">BPM</div>
+        
+        <!-- Heart rate graph -->
+        <div class="graph-container">
+            <canvas id="hrGraph"></canvas>
+        </div>
+        
+        <!-- Connection status (optional - can hide in OBS) -->
+        <div class="status">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Connecting...</span>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CONFIGURATION
+        // ============================================
+        
+        // How often to fetch BPM (milliseconds)
+        // Lower = more responsive, but more requests
+        // Recommended: 200-300ms
+        const REFRESH_INTERVAL = 250;
+
+        // ============================================
+        // BPM FETCHING
+        // ============================================
+
+        const bpmElement = document.getElementById('bpm');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const heartElement = document.querySelector('.heart');
+        const graphCanvas = document.getElementById('hrGraph');
+        const container = document.querySelector('.container');
+
+        let lastBpm = '--';
+        let isConnected = false;
+
+        // ECG graph data (canvas-based)
+        const ECG_POINTS = 400; // độ phân giải ngang
+        const ecgBuffer = new Array(ECG_POINTS).fill(0);
+        let lastTimestamp = performance.now();
+        let phaseInBeat = 0; // 0..1 trong 1 chu kỳ tim
+
+        // ============================================
+        // LAYOUT CONFIG (URL params)
+        // ============================================
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const layout = urlParams.get('layout') || 'default'; // default | number-only | graph-only
+        const styleParam = urlParams.get('style') || 'default'; // default | minimal | compact | badge | ecg-only | gauge | bar | ticker
+        const colorParam = urlParams.get('color'); // ví dụ: ff0000
+        const bgParam = urlParams.get('bg');       // ví dụ: 00000000 hoặc 00000080
+        const showStatusParam = urlParams.get('status'); // on | off
+
+        if (layout === 'number-only') {
+            container.classList.add('layout-number-only');
+        } else if (layout === 'graph-only') {
+            container.classList.add('layout-graph-only');
+        }
+
+        // Style tuỳ chọn (không ảnh hưởng đến tham số layout cũ)
+        if (styleParam && styleParam !== 'default') {
+            container.classList.add(`style-${styleParam}`);
+        }
+
+        // Tùy chỉnh màu chữ BPM
+        if (colorParam) {
+            bpmElement.style.color = `#${colorParam}`;
+        }
+
+        // Tùy chỉnh nền body (mặc định trong suốt cho OBS)
+        if (bgParam) {
+            // cho phép cả dạng aarrggbb hoặc rrggbb
+            if (bgParam.length === 8) {
+                const a = parseInt(bgParam.substring(0, 2), 16) / 255;
+                const r = parseInt(bgParam.substring(2, 4), 16);
+                const g = parseInt(bgParam.substring(4, 6), 16);
+                const b = parseInt(bgParam.substring(6, 8), 16);
+                document.body.style.backgroundColor = `rgba(${r}, ${g}, ${b}, ${a})`;
+            } else if (bgParam.length === 6) {
+                document.body.style.backgroundColor = `#${bgParam}`;
+            }
+        }
+
+        // Ẩn/hiện status
+        if (showStatusParam === 'off') {
+            document.querySelector('.status').style.display = 'none';
+        }
+
+        // ============================================
+        // GRAPH ECG (canvas) - chạy theo nhịp đập
+        // ============================================
+
+        function ecgWave(phase) {
+            // phase: 0..1 trong 1 chu kỳ tim
+            // Mô phỏng dạng ECG đơn giản: baseline -> spike -> T-wave
+            if (phase < 0.15) {
+                // baseline nhẹ
+                return 0.05;
+            } else if (phase < 0.2) {
+                // spike lên cao
+                return 1.0;
+            } else if (phase < 0.25) {
+                // tụt xuống dưới baseline
+                return -0.4;
+            } else if (phase < 0.5) {
+                // trở lại baseline
+                return 0.1;
+            } else if (phase < 0.7) {
+                // T-wave nhỏ
+                return 0.3;
+            } else {
+                // baseline cuối chu kỳ
+                return 0.05;
+            }
+        }
+
+        function drawEcgFrame(timestamp) {
+            if (!graphCanvas) return;
+
+            const ctx = graphCanvas.getContext('2d');
+            const rect = graphCanvas.getBoundingClientRect();
+            const width = (graphCanvas.width = rect.width * window.devicePixelRatio);
+            const height = (graphCanvas.height = rect.height * window.devicePixelRatio);
+
+            const dt = (timestamp - lastTimestamp) / 1000; // giây
+            lastTimestamp = timestamp;
+
+            // Tính chu kỳ dựa trên BPM cuối cùng
+            const bpmNum = parseInt(lastBpm);
+            const bpmSafe = !isNaN(bpmNum) && bpmNum > 0 ? bpmNum : 60;
+            const period = 60 / bpmSafe; // giây / nhịp
+
+            // Tiến pha
+            phaseInBeat += dt / period;
+            while (phaseInBeat > 1) phaseInBeat -= 1;
+
+            // Lấy giá trị ECG mới
+            const value = ecgWave(phaseInBeat);
+
+            // Đẩy vào buffer (scroll từ phải sang trái)
+            ecgBuffer.push(value);
+            if (ecgBuffer.length > ECG_POINTS) ecgBuffer.shift();
+
+            // Vẽ nền
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            ctx.fillRect(0, 0, width, height);
+
+            // Lưới nhẹ
+            ctx.strokeStyle = 'rgba(0, 255, 0, 0.12)';
+            ctx.lineWidth = 1;
+            const gridSize = 10 * window.devicePixelRatio;
+            for (let x = 0; x < width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+
+            // Đường ECG
+            ctx.beginPath();
+            const midY = height / 2;
+            const amp = height * 0.35;
+            const stepX = width / (ECG_POINTS - 1);
+
+            ecgBuffer.forEach((v, i) => {
+                const x = i * stepX;
+                const y = midY - v * amp;
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+
+            ctx.strokeStyle = 'rgba(0, 255, 0, 0.9)';
+            ctx.lineWidth = 2 * window.devicePixelRatio;
+            ctx.shadowColor = 'rgba(0, 255, 0, 0.8)';
+            ctx.shadowBlur = 8 * window.devicePixelRatio;
+            ctx.stroke();
+
+            // Loop
+            requestAnimationFrame(drawEcgFrame);
+        }
+
+        // Bắt đầu animation ECG
+        requestAnimationFrame(drawEcgFrame);
+
+        /**
+         * Fetch latest BPM from server
+         */
+        async function fetchBpm() {
+            try {
+                const response = await fetch('/data');
+                const bpm = await response.text();
+                
+                // Update BPM display
+                bpmElement.innerText = bpm;
+                
+                // Update connection status
+                if (bpm !== '--' && bpm !== 'undefined') {
+                    setConnected(true);
+                    
+                    // Adjust heart animation speed based on BPM
+                    const bpmNum = parseInt(bpm);
+                    if (!isNaN(bpmNum) && bpmNum > 0) {
+                        const duration = 60 / bpmNum; // seconds per beat
+                        heartElement.style.animationDuration = `${duration}s`;
+                    }
+                } else {
+                    setConnected(false);
+                }
+                
+                lastBpm = bpm;
+            } catch (error) {
+                console.error('Failed to fetch BPM:', error);
+                setConnected(false);
+                bpmElement.innerText = '--';
+            }
+        }
+
+        /**
+         * Update connection status indicator
+         */
+        function setConnected(connected) {
+            isConnected = connected;
+            
+            if (connected) {
+                statusDot.classList.add('connected');
+                statusText.innerText = 'Connected';
+            } else {
+                statusDot.classList.remove('connected');
+                statusText.innerText = 'Connecting...';
+            }
+        }
+
+        // Start fetching BPM
+        setInterval(fetchBpm, REFRESH_INTERVAL);
+        
+        // Initial fetch
+        fetchBpm();
+    </script>
+</body>
+</html>

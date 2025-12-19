@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+    <meta name="description" content="Heart Rate Streamer for Tizen Watch"/>
+    
+    <title>HR Streamer</title>
+    
+    <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+    <div id="container">
+        <!-- Heart Icon -->
+        <div id="heart">❤️</div>
+        
+        <!-- BPM Display -->
+        <div id="bpm">--</div>
+        <div id="bpm-label">BPM</div>
+        
+        <!-- Connection Status -->
+        <div id="status">
+            <span id="status-dot"></span>
+            <span id="status-text">Disconnected</span>
+        </div>
+        
+        <!-- Server IP Input -->
+        <div id="config">
+            <input type="text" id="server-ip" placeholder="PC IP:9001" value="192.168.1.8:9001"/>
+            <button id="connect-btn">Connect</button>
+        </div>
+    </div>
+    
+    <script src="js/app.js"></script>
+</body>
+</html>

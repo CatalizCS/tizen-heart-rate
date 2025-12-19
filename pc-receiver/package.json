@@ -1,0 +1,23 @@
+{
+  "name": "heart-rate-receiver",
+  "version": "1.0.0",
+  "description": "PC receiver for Galaxy Watch heart rate streaming - serves OBS overlay",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "keywords": [
+    "heart-rate",
+    "galaxy-watch",
+    "obs",
+    "websocket",
+    "streaming"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.14.2"
+  }
+}

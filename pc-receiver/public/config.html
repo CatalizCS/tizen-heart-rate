@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Rate Overlay Config</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0b0b10;
+            color: #f5f5f5;
+        }
+
+        h1 {
+            margin-bottom: 4px;
+            font-size: 22px;
+        }
+
+        h2 {
+            font-size: 16px;
+            margin: 16px 0 8px;
+            color: #c5c7ff;
+        }
+
+        .sub {
+            font-size: 13px;
+            color: #9ea0b8;
+            margin-bottom: 16px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(260px, 320px) minmax(320px, 1fr);
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .card {
+            background: #14141e;
+            border-radius: 12px;
+            border: 1px solid #23233a;
+            padding: 14px 16px 16px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+        }
+
+        label {
+            font-size: 13px;
+            margin-bottom: 3px;
+            display: block;
+            color: #d6d7f5;
+        }
+
+        select,
+        input[type="text"],
+        input[type="color"],
+        input[type="number"] {
+            width: 100%;
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: 1px solid #2b2b45;
+            background: #141422;
+            color: #f5f5ff;
+            font-size: 13px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        select:focus,
+        input[type="text"]:focus,
+        input[type="color"]:focus,
+        input[type="number"]:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.6);
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .row > div {
+            flex: 1;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+            font-size: 13px;
+            color: #d6d7f5;
+        }
+
+        input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            accent-color: #4ade80;
+        }
+
+        .url-group {
+            margin-top: 10px;
+        }
+
+        .url-input-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .url-input-row input[type="text"] {
+            flex: 1;
+        }
+
+        button {
+            border-radius: 8px;
+            border: none;
+            padding: 6px 10px;
+            font-size: 13px;
+            cursor: pointer;
+            background: #4f46e5;
+            color: #f9fafb;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        button:hover {
+            background: #4338ca;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #9ea0b8;
+            margin-top: 4px;
+        }
+
+        .preview-card {
+            height: 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #9ea0b8;
+        }
+
+        .preview-frame-wrapper {
+            flex: 1;
+            background: #050508;
+            border-radius: 10px;
+            border: 1px solid #23233a;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #374151;
+        }
+
+        .pill-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: #22c55e;
+            box-shadow: 0 0 6px #22c55e;
+        }
+
+        .small {
+            font-size: 11px;
+        }
+
+        @media (max-width: 720px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Cấu hình Heart Rate Overlay</h1>
+    <div class="sub">
+        Chọn kiểu hiển thị, màu sắc, nền... Trang này sẽ sinh sẵn URL để dùng cho <strong>OBS Browser Source</strong> và cho bạn xem thử preview.
+    </div>
+
+    <div class="layout">
+        <div class="card">
+            <h2>1. Kiểu hiển thị</h2>
+
+            <label for="styleSelect">Style</label>
+            <select id="styleSelect">
+                <option value="default">Default (icon + số + ECG)</option>
+                <option value="minimal">Minimal (chỉ số to)</option>
+                <option value="compact">Compact (ngang, có ECG)</option>
+                <option value="badge">Badge nhỏ</option>
+                <option value="gauge">Gauge tròn</option>
+                <option value="bar">Thanh ngang (bar)</option>
+                <option value="ticker">Thanh ticker</option>
+                <option value="ecg-only">Chỉ ECG (waveform)</option>
+            </select>
+
+            <div style="height: 10px;"></div>
+
+            <label for="layoutSelect">Layout (tùy chọn, giữ cho tương thích cũ)</label>
+            <select id="layoutSelect">
+                <option value="default">Default</option>
+                <option value="number-only">Number only (ẩn graph)</option>
+                <option value="graph-only">Graph only (ẩn số)</option>
+            </select>
+
+            <h2>2. Màu & nền</h2>
+
+            <div class="row">
+                <div>
+                    <label for="colorInput">Màu chữ BPM</label>
+                    <input type="color" id="colorInput" value="#ffffff" />
+                </div>
+                <div>
+                    <label for="bgColorInput">Màu nền</label>
+                    <input type="color" id="bgColorInput" value="#000000" />
+                </div>
+            </div>
+
+            <div class="row" style="margin-top: 8px;">
+                <div>
+                    <label for="bgAlphaInput">Độ trong suốt nền (0–100%)</label>
+                    <input type="number" id="bgAlphaInput" min="0" max="100" value="0" />
+                </div>
+                <div>
+                    <label for="refreshInput">Refresh interval (ms)</label>
+                    <input type="number" id="refreshInput" min="100" max="2000" step="50" value="250" />
+                </div>
+            </div>
+
+            <div class="checkbox-row">
+                <input type="checkbox" id="statusCheckbox" checked />
+                <label for="statusCheckbox" style="margin: 0;">Hiển thị status ("Connected")</label>
+            </div>
+
+            <div class="url-group">
+                <h2>3. URL cho OBS Browser</h2>
+                <div class="url-input-row">
+                    <input type="text" id="urlOutput" readonly />
+                    <button id="copyBtn" type="button">Copy</button>
+                </div>
+                <div class="hint">
+                    Dán URL này vào <strong>OBS → Browser Source → URL</strong>. Có thể chỉnh width/height trong OBS theo ý bạn.
+                </div>
+            </div>
+        </div>
+
+        <div class="card preview-card">
+            <div class="preview-header">
+                <div class="pill">
+                    <span class="pill-dot"></span>
+                    <span>Preview overlay</span>
+                </div>
+                <span class="small" id="previewSizeLabel">Preview ~400×250</span>
+            </div>
+            <div class="preview-frame-wrapper">
+                <iframe id="previewFrame" title="Overlay preview"></iframe>
+            </div>
+            <div class="hint">
+                Nếu preview không động, hãy chắc chắn là server <code>node index.js</code> đang chạy và đồng hồ đã gửi nhịp tim.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const styleSelect = document.getElementById('styleSelect');
+        const layoutSelect = document.getElementById('layoutSelect');
+        const colorInput = document.getElementById('colorInput');
+        const bgColorInput = document.getElementById('bgColorInput');
+        const bgAlphaInput = document.getElementById('bgAlphaInput');
+        const refreshInput = document.getElementById('refreshInput');
+        const statusCheckbox = document.getElementById('statusCheckbox');
+        const urlOutput = document.getElementById('urlOutput');
+        const copyBtn = document.getElementById('copyBtn');
+        const previewFrame = document.getElementById('previewFrame');
+
+        function rgbToHex(r, g, b) {
+            return [r, g, b]
+                .map(x => {
+                    const h = x.toString(16);
+                    return h.length === 1 ? '0' + h : h;
+                })
+                .join('');
+        }
+
+        function parseCssColor(cssColor) {
+            const ctx = document.createElement('canvas').getContext('2d');
+            ctx.fillStyle = cssColor;
+            const computed = ctx.fillStyle; // e.g. rgb(0, 0, 0)
+            const m = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+            if (!m) return '000000';
+            const r = parseInt(m[1], 10);
+            const g = parseInt(m[2], 10);
+            const b = parseInt(m[3], 10);
+            return rgbToHex(r, g, b);
+        }
+
+        function buildUrl() {
+            const base = `${location.origin}/overlay`;
+            const params = new URLSearchParams();
+
+            const style = styleSelect.value;
+            if (style && style !== 'default') {
+                params.set('style', style);
+            }
+
+            const layout = layoutSelect.value;
+            if (layout && layout !== 'default') {
+                params.set('layout', layout);
+            }
+
+            // Màu chữ BPM
+            const colorHex = parseCssColor(colorInput.value);
+            if (colorHex.toLowerCase() !== 'ffffff') {
+                params.set('color', colorHex);
+            }
+
+            // Nền: convert sang ARGB hex (alpha trước, rồi rrggbb)
+            const bgHex = parseCssColor(bgColorInput.value);
+            const alphaPercent = Math.min(Math.max(parseInt(bgAlphaInput.value || '0', 10), 0), 100);
+            if (alphaPercent > 0) {
+                const a = Math.round((alphaPercent / 100) * 255);
+                const aHex = a.toString(16).padStart(2, '0');
+                params.set('bg', `${aHex}${bgHex}`);
+            }
+
+            // Status
+            if (!statusCheckbox.checked) {
+                params.set('status', 'off');
+            }
+
+            // Refresh interval (chỉ set nếu khác default)
+            const refresh = parseInt(refreshInput.value || '250', 10);
+            if (!isNaN(refresh) && refresh !== 250) {
+                params.set('interval', String(refresh));
+            }
+
+            const url = params.toString() ? `${base}?${params.toString()}` : base;
+            urlOutput.value = url;
+            previewFrame.src = url;
+        }
+
+        styleSelect.addEventListener('change', buildUrl);
+        layoutSelect.addEventListener('change', buildUrl);
+        colorInput.addEventListener('input', buildUrl);
+        bgColorInput.addEventListener('input', buildUrl);
+        bgAlphaInput.addEventListener('input', buildUrl);
+        refreshInput.addEventListener('input', buildUrl);
+        statusCheckbox.addEventListener('change', buildUrl);
+
+        copyBtn.addEventListener('click', () => {
+            urlOutput.select();
+            urlOutput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+            } catch (e) {
+                // ignore
+            }
+        });
+
+        // Khởi tạo lần đầu
+        buildUrl();
+    </script>
+</body>
+</html>
+
+
