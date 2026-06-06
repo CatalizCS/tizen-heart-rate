@@ -13,7 +13,6 @@
     // ============================================
     
     const RECONNECT_INTERVAL = 3000;  // ms
-    const SEND_INTERVAL = 500;        // ms, chu kỳ gửi nhịp tim
     
     // ============================================
     // STATE
@@ -22,17 +21,15 @@
     let websocket = null;
     let isConnected = false;
     let currentBpm = -1;
+    let lastSentBpm = -1;
     let reconnectTimer = null;
     let serverAddress = '';
-    let sendTimer = null;             // interval gửi dữ liệu
     
     // ============================================
     // DOM ELEMENTS
     // ============================================
     
     const bpmElement = document.getElementById('bpm');
-    const heartElement = document.getElementById('heart');
-    const statusDot = document.getElementById('status-dot');
     const statusText = document.getElementById('status-text');
     const serverIpInput = document.getElementById('server-ip');
     const connectBtn = document.getElementById('connect-btn');
@@ -164,9 +161,11 @@
             currentBpm = Math.round(info.heartRate);
             updateBpm(currentBpm);
 
-            // Adjust heart animation speed
-            const duration = 60 / currentBpm;
-            heartElement.style.animationDuration = duration + 's';
+            // Send only when BPM changes to reduce CPU/network usage.
+            if (isConnected && websocket && websocket.readyState === WebSocket.OPEN && currentBpm !== lastSentBpm) {
+                sendHeartRate(currentBpm);
+                lastSentBpm = currentBpm;
+            }
         } else {
             // No valid heart rate
             updateStatus('Chưa nhận được tín hiệu cảm biến', isConnected);
@@ -187,30 +186,6 @@
         }
     }
 
-    /**
-     * Bắt đầu vòng lặp gửi nhịp tim định kỳ
-     */
-    function startSendLoop() {
-        if (sendTimer) {
-            clearInterval(sendTimer);
-        }
-        sendTimer = setInterval(function () {
-            if (currentBpm > 0 && isConnected && websocket && websocket.readyState === WebSocket.OPEN) {
-                sendHeartRate(currentBpm);
-            }
-        }, SEND_INTERVAL);
-    }
-
-    /**
-     * Dừng vòng lặp gửi nhịp tim
-     */
-    function stopSendLoop() {
-        if (sendTimer) {
-            clearInterval(sendTimer);
-            sendTimer = null;
-        }
-    }
-    
     // ============================================
     // UI UPDATES
     // ============================================
@@ -229,10 +204,8 @@
         statusText.textContent = text;
         
         if (connected) {
-            statusDot.classList.add('connected');
             statusText.classList.add('connected');
         } else {
-            statusDot.classList.remove('connected');
             statusText.classList.remove('connected');
         }
     }
@@ -242,7 +215,7 @@
     // ============================================
     
     /**
-     * Keep screen on/off
+     * Keep screen awake while streaming, release when not needed.
      */
     function keepScreenOn(on) {
         try {
@@ -293,6 +266,7 @@
                 connectBtn.textContent = 'Disconnect';
                 connectBtn.classList.add('connected');
                 document.body.classList.add('streaming');
+                lastSentBpm = -1;
                 
                 // Clear reconnect timer
                 if (reconnectTimer) {
@@ -300,11 +274,8 @@
                     reconnectTimer = null;
                 }
                 
-                // Keep screen on
+                // Keep display on while connected.
                 keepScreenOn(true);
-
-                // Start periodic send loop (500ms)
-                startSendLoop();
 
                 // Start HRM now that we are connected
                 startHeartRateMonitoring();
@@ -342,7 +313,7 @@
     function handleDisconnect() {
         isConnected = false;
         websocket = null;
-        stopSendLoop();
+        stopHeartRateMonitoring();
         updateStatus('Disconnected', false);
         connectBtn.textContent = 'Connect';
         connectBtn.classList.remove('connected');
@@ -376,7 +347,6 @@
         }
         
         isConnected = false;
-        stopSendLoop();
         stopHeartRateMonitoring();
         updateStatus('Disconnected', false);
         connectBtn.textContent = 'Connect';
@@ -420,13 +390,11 @@
         if (document.hidden) {
             console.log('App paused - stopping HRM to save battery');
             stopHeartRateMonitoring();
-            stopSendLoop();
             keepScreenOn(false);
         } else {
             console.log('App resumed');
             if (isConnected) {
                 startHeartRateMonitoring();
-                startSendLoop();
                 keepScreenOn(true);
             }
         }

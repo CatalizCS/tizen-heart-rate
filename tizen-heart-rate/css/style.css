@@ -11,7 +11,7 @@ html, body {
     color: #ffffff;
     font-family: 'Samsung One', sans-serif;
     overflow: hidden;
-    font-size: 1.2rem;
+    font-size: 1rem;
 }
 
 #container {
@@ -21,78 +21,55 @@ html, body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 14px;
 }
 
-/* Heart Icon */
-#heart {
-    font-size: 48px;
-    animation: pulse 1s ease-in-out infinite;
+#title {
+    font-size: 14px;
+    color: #9a9a9a;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
 }
 
-@keyframes pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.15); }
-}
-
-/* BPM Display */
 #bpm {
-    font-size: 80px;
-    font-weight: bold;
+    font-size: 76px;
+    font-weight: 700;
     color: #ffffff;
-    margin-top: 5px;
+    line-height: 1;
 }
 
 #bpm-label {
-    font-size: 18px;
-    color: #888888;
-    margin-top: 2px;
-}
-
-/* Connection Status */
-#status {
-    display: flex;
-    align-items: center;
-    margin-top: 15px;
-    font-size: 12px;
-}
-
-#status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: #888888;
-    margin-right: 6px;
-}
-
-#status-dot.connected {
-    background-color: #00ff00;
-    box-shadow: 0 0 8px #00ff00;
+    font-size: 16px;
+    color: #8f8f8f;
+    margin-top: 4px;
+    text-transform: lowercase;
 }
 
 #status-text {
-    color: #888888;
+    color: #8f8f8f;
+    margin-top: 10px;
+    font-size: 12px;
 }
 
 #status-text.connected {
-    color: #00ff00;
+    color: #46d27a;
 }
 
-/* Config Section */
 #config {
-    margin-top: 15px;
+    margin-top: 14px;
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 8px;
 }
 
 #server-ip {
-    margin-top: 8px;
-    width: 180px;
+    width: 178px;
     padding: 6px 10px;
-    border: 1px solid #444;
-    border-radius: 15px;
-    background: #222;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    background: #1e1e1e;
     color: #fff;
     font-size: 14px;
     text-align: center;
@@ -100,28 +77,28 @@ html, body {
 
 #server-ip:focus {
     outline: none;
-    border-color: #00aaff;
+    border-color: #4ea8ff;
 }
 
 #connect-btn {
-    padding: 10px 25px;
+    width: 122px;
+    padding: 9px 0;
     border: none;
-    border-radius: 15px;
-    background: #0088ff;
+    border-radius: 10px;
+    background: #2588d8;
     color: #fff;
     font-size: 14px;
-    font-weight: bold;
+    font-weight: 700;
 }
 
 #connect-btn:active {
-    background: #0066cc;
+    background: #1e74b9;
 }
 
 #connect-btn.connected {
-    background: #ff4444;
+    background: #cf4a4a;
 }
 
-/* Hide config when connected */
 body.streaming #config {
     display: none;
 }

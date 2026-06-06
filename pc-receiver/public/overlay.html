@@ -4,13 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Heart Rate Overlay</title>
+    <!-- Premium Typography from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&family=Montserrat:wght@500;700;900&family=Outfit:wght@400;600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+    
     <style>
         /* ============================================
-           OBS OVERLAY STYLES
-           
-           Customize these values to match your stream!
+           STREAMER OBS OVERLAY STYLES
            ============================================ */
         
+        :root {
+            --primary-color: #ff3860;
+            --primary-glow: rgba(255, 56, 96, 0.4);
+            --bg-color: transparent;
+            --text-color: #ffffff;
+            --label-color: rgba(255, 255, 255, 0.7);
+            --ecg-line-color: #00ff87;
+            --ecg-glow-color: rgba(0, 255, 135, 0.6);
+            --ecg-grid-color: rgba(255, 255, 255, 0.05);
+            --scale-factor: 1;
+            --glow-strength: 1;
+            --font-family: 'Outfit', 'Inter', sans-serif;
+            --glass-bg: rgba(10, 10, 15, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-blur: 8px;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -18,94 +38,131 @@
         }
 
         body {
-            /* Transparent background for OBS */
-            background: transparent;
-            
-            /* Center content */
+            background: var(--bg-color);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            
-            /* Font settings */
-            font-family: 'Segoe UI', 'Arial', sans-serif;
+            overflow: hidden;
+            font-family: var(--font-family);
+            color: var(--text-color);
+            transition: background 0.3s ease;
         }
 
+        /* Root transform container for easy scaling */
+        .scale-wrapper {
+            transform: scale(var(--scale-factor));
+            transform-origin: center center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s ease;
+        }
+
+        /* Default Layout */
         .container {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
-            gap: 10px;
+            padding: 24px;
+            gap: 12px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            backdrop-filter: blur(var(--glass-blur));
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
         }
 
-        /* Heart icon */
-        .heart {
-            font-size: 48px;
-            animation: pulse 1s ease-in-out infinite;
-            margin-bottom: 10px;
+        /* Heart SVG icon */
+        .heart-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            filter: drop-shadow(0 0 calc(10px * var(--glow-strength)) var(--primary-glow));
+            transition: all 0.3s ease;
         }
 
-        /* Pulse animation for heart */
-        @keyframes pulse {
-            0%, 100% {
-                transform: scale(1);
-            }
-            50% {
-                transform: scale(1.1);
-            }
+        .heart-svg {
+            width: 48px;
+            height: 48px;
+            fill: currentColor;
+            transform-origin: center;
+            animation: heartBeatDouble 1s infinite;
+        }
+
+        /* Double-peak physiological heartbeat animation */
+        @keyframes heartBeatDouble {
+            0% { transform: scale(1); }
+            12% { transform: scale(1.22); }
+            24% { transform: scale(1.08); }
+            38% { transform: scale(1.26); }
+            60% { transform: scale(1); }
+            100% { transform: scale(1); }
         }
 
         /* BPM Value - Main display */
+        .bpm-display-wrapper {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 4px;
+        }
+
         #bpm {
-            font-size: 96px;
-            font-weight: bold;
-            color: #ffffff;
-            text-shadow: 
-                2px 2px 4px rgba(0, 0, 0, 0.8),
-                0 0 20px rgba(255, 0, 0, 0.5);
-            line-height: 1;
+            font-size: 84px;
+            font-weight: 900;
+            color: var(--text-color);
+            line-height: 0.9;
+            letter-spacing: -0.02em;
+            text-shadow: 0 0 calc(15px * var(--glow-strength)) var(--primary-glow);
+            transition: text-shadow 0.3s ease, color 0.3s ease;
+            transform-origin: center;
+        }
+
+        /* BPM Pulse feedback */
+        .bpm-pulse-up {
+            animation: bpmBeatRise 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .bpm-pulse-down {
+            animation: bpmBeatDrop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes bpmBeatRise {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.08); filter: brightness(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bpmBeatDrop {
+            0% { transform: scale(1); }
+            35% { transform: scale(0.94); filter: brightness(0.85); }
+            100% { transform: scale(1); }
         }
 
         /* BPM Label */
         .label {
-            font-size: 24px;
-            color: #cccccc;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
-            margin-top: 5px;
-        }
-
-        /* Connection indicator */
-        .status {
-            font-size: 12px;
-            color: #888888;
-            margin-top: 15px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #888888;
-        }
-
-        .status-dot.connected {
-            background: #00ff00;
-            box-shadow: 0 0 10px #00ff00;
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--label-color);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
         }
 
         /* Heart rate graph container */
         .graph-container {
-            width: 300px;
-            height: 80px;
-            border-radius: 8px;
+            width: 280px;
+            height: 70px;
+            border-radius: 12px;
             overflow: hidden;
             background: rgba(0, 0, 0, 0.4);
-            box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
         }
 
         #hrGraph {
@@ -114,308 +171,838 @@
             display: block;
         }
 
-        /* Layout modes (controlled via URL params) */
-        .layout-number-only .graph-container {
-            display: none;
+        /* Connection indicator */
+        .status {
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
         }
 
-        .layout-graph-only .heart,
-        .layout-graph-only .label,
-        .layout-graph-only .status,
-        .layout-graph-only #bpm {
-            display: none;
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 0 0 6px #ef4444;
+            transition: all 0.3s ease;
+        }
+
+        .status-dot.connected {
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
         }
 
         /* ============================================
-           STYLE VARIANTS (chọn bằng URL ?style=...)
+           STYLE VARIANTS (Streaming styles)
            ============================================ */
 
-        /* style=minimal → chỉ số to, giữa màn hình */
-        .style-minimal .heart,
+        /* 1. minimal - Only glowing large number */
+        .style-minimal {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            backdrop-filter: none;
+            padding: 0;
+        }
+        .style-minimal .heart-container,
         .style-minimal .label,
         .style-minimal .status,
         .style-minimal .graph-container {
             display: none;
         }
         .style-minimal #bpm {
-            font-size: 120px;
-            text-shadow:
-                2px 2px 8px rgba(0, 0, 0, 0.9),
-                0 0 30px rgba(255, 0, 0, 0.8);
+            font-size: 110px;
         }
 
-        /* style=compact → icon + số + nhịp ECG nằm ngang, gọn */
+        /* 2. number-pulsoid - BPM number pulses & scales organically */
+        .style-number-pulsoid {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            backdrop-filter: none;
+            padding: 0;
+        }
+        .style-number-pulsoid .heart-container,
+        .style-number-pulsoid .label,
+        .style-number-pulsoid .status,
+        .style-number-pulsoid .graph-container {
+            display: none;
+        }
+        .style-number-pulsoid #bpm {
+            font-size: 120px;
+            animation: heartBeatDouble 1s infinite;
+        }
+
+        /* 3. compact - Horizontal layout, neat, space-saving */
         .style-compact {
             flex-direction: row;
-            gap: 12px;
+            gap: 16px;
+            padding: 12px 20px;
+            border-radius: 16px;
         }
-        .style-compact .heart {
-            font-size: 32px;
-            margin-bottom: 0;
+        .style-compact .heart-svg {
+            width: 32px;
+            height: 32px;
         }
         .style-compact #bpm {
-            font-size: 52px;
+            font-size: 48px;
         }
         .style-compact .label {
-            font-size: 18px;
+            font-size: 12px;
             margin-top: 0;
+        }
+        .style-compact .graph-container {
+            width: 160px;
+            height: 45px;
+            border-radius: 8px;
         }
         .style-compact .status {
             display: none;
         }
-        .style-compact .graph-container {
-            width: 200px;
-            height: 60px;
-        }
 
-        /* style=badge → badge nhỏ góc màn hình, phù hợp góc overlay */
+        /* 4. badge - Very small floating pill */
         .style-badge {
-            padding: 8px 14px;
-            border-radius: 20px;
-            background: rgba(0, 0, 0, 0.55);
-            box-shadow: 0 0 12px rgba(0, 0, 0, 0.9);
             flex-direction: row;
-            gap: 8px;
+            gap: 10px;
+            padding: 8px 16px;
+            border-radius: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1.5px solid var(--primary-color);
         }
-        .style-badge .heart {
-            font-size: 22px;
-            margin-bottom: 0;
+        .style-badge .heart-svg {
+            width: 24px;
+            height: 24px;
         }
         .style-badge #bpm {
             font-size: 32px;
         }
         .style-badge .label {
-            font-size: 14px;
-            margin-top: 0;
+            font-size: 11px;
         }
-        .style-badge .graph-container {
-            display: none;
-        }
+        .style-badge .graph-container,
         .style-badge .status {
             display: none;
         }
 
-        /* style=ecg-only → chỉ waveform ECG full chiều ngang, không số */
-        .style-ecg-only .heart,
-        .style-ecg-only .label,
-        .style-ecg-only .status,
-        .style-ecg-only #bpm {
-            display: none;
-        }
-        .style-ecg-only .graph-container {
-            width: 400px;
-            height: 90px;
-        }
-
-        /* style=gauge → badge tròn, giống đồng hồ nhịp tim */
+        /* 5. gauge - Circular radial watch widget */
         .style-gauge {
-            width: 160px;
-            height: 160px;
+            width: 170px;
+            height: 170px;
             border-radius: 50%;
-            padding: 18px;
-            background: radial-gradient(circle at 30% 30%, #ff8080, #660000);
-            box-shadow:
-                0 0 20px rgba(255, 0, 0, 0.8),
-                0 0 40px rgba(0, 0, 0, 0.9);
+            padding: 16px;
+            background: radial-gradient(circle, rgba(15, 15, 25, 0.85) 0%, rgba(5, 5, 10, 0.95) 100%);
+            border: 3px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(255, 255, 255, 0.02);
         }
-        .style-gauge .heart {
-            font-size: 32px;
-            margin-bottom: 6px;
+        /* Dial SVG ring in background */
+        .style-gauge .gauge-ring {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            transform: rotate(-90deg);
+        }
+        .style-gauge .gauge-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.05);
+            stroke-width: 6;
+        }
+        .style-gauge .gauge-fill {
+            fill: none;
+            stroke: var(--primary-color);
+            stroke-width: 6;
+            stroke-linecap: round;
+            stroke-dasharray: 440;
+            stroke-dashoffset: 440;
+            transition: stroke-dashoffset 0.5s cubic-bezier(0.1, 0.8, 0.2, 1), stroke 0.3s ease;
+            filter: drop-shadow(0 0 5px var(--primary-glow));
+        }
+        .style-gauge .heart-svg {
+            width: 28px;
+            height: 28px;
         }
         .style-gauge #bpm {
-            font-size: 44px;
+            font-size: 40px;
         }
         .style-gauge .label {
-            font-size: 16px;
+            font-size: 11px;
+            margin-top: -2px;
         }
         .style-gauge .graph-container,
         .style-gauge .status {
             display: none;
         }
 
-        /* style=bar → thanh dài ngang với số + nhịp ECG nhỏ */
+        /* 6. bar - Horizontal progress bar layout */
         .style-bar {
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 10px 18px;
-            border-radius: 999px;
-            background: linear-gradient(90deg, rgba(0,0,0,0.7), rgba(80,0,0,0.9));
-            box-shadow: 0 0 18px rgba(0, 0, 0, 0.9);
+            width: 320px;
+            padding: 14px 20px;
+            border-radius: 14px;
+            gap: 8px;
+            align-items: stretch;
         }
-        .style-bar .heart {
-            font-size: 24px;
-            margin-bottom: 0;
+        .style-bar .bar-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .style-bar .bar-label-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .style-bar .heart-svg {
+            width: 20px;
+            height: 20px;
         }
         .style-bar #bpm {
-            font-size: 40px;
+            font-size: 36px;
         }
         .style-bar .label {
-            font-size: 14px;
-            margin-top: 0;
+            font-size: 12px;
         }
+        .style-bar .bar-track {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .style-bar .bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-color), #ff7675);
+            border-radius: 4px;
+            transition: width 0.4s cubic-bezier(0.1, 0.8, 0.2, 1);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+        .style-bar .graph-container,
         .style-bar .status {
             display: none;
         }
-        .style-bar .graph-container {
-            width: 220px;
-            height: 40px;
-        }
 
-        /* style=ticker → số + ECG dài, giống thanh ticker dưới màn hình */
+        /* 7. ticker - Banner strip at bottom of screen */
         .style-ticker {
-            align-items: stretch;
-            padding: 6px 10px;
-            background: rgba(0, 0, 0, 0.6);
-            box-shadow: 0 0 16px rgba(0, 0, 0, 0.9);
-            border-radius: 10px;
+            flex-direction: row;
+            align-items: center;
+            gap: 16px;
+            padding: 8px 20px;
+            border-radius: 12px;
+            width: auto;
+            min-width: 400px;
         }
-        .style-ticker .heart {
-            display: none;
+        .style-ticker .heart-svg {
+            width: 24px;
+            height: 24px;
         }
         .style-ticker #bpm {
-            font-size: 32px;
-            text-align: left;
+            font-size: 34px;
         }
         .style-ticker .label {
-            font-size: 14px;
-            align-self: flex-start;
-            margin-top: 0;
+            font-size: 11px;
+        }
+        .style-ticker .graph-container {
+            flex: 1;
+            height: 40px;
+            width: 180px;
         }
         .style-ticker .status {
             display: none;
         }
-        .style-ticker .graph-container {
-            width: 100%;
+
+        /* 8. ecg-only - Minimal glowing curve line */
+        .style-ecg-only {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            backdrop-filter: none;
+            padding: 0;
+        }
+        .style-ecg-only .heart-container,
+        .style-ecg-only .bpm-display-wrapper,
+        .style-ecg-only .label,
+        .style-ecg-only .status {
+            display: none;
+        }
+        .style-ecg-only .graph-container {
+            width: 360px;
+            height: 90px;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.15);
+        }
+
+        /* 9. cyber-ring - Glowing neon circle with heartbeat ripples */
+        .style-cyber-ring {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 3px solid var(--primary-color);
+            background: rgba(10, 10, 15, 0.7);
+            box-shadow: 0 0 15px var(--primary-glow), inset 0 0 15px var(--primary-glow);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 2px;
+            animation: ringGlowPulse 1.2s infinite cubic-bezier(0.16, 1, 0.3, 1);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        @keyframes ringGlowPulse {
+            0%, 100% {
+                box-shadow: 0 0 10px var(--primary-glow), inset 0 0 10px var(--primary-glow);
+                border-color: var(--primary-color);
+                transform: scale(1);
+            }
+            12% {
+                box-shadow: 0 0 25px var(--primary-glow), inset 0 0 18px var(--primary-glow);
+                border-color: #ffffff;
+                transform: scale(1.05);
+            }
+            24% {
+                transform: scale(1.01);
+            }
+            38% {
+                box-shadow: 0 0 28px var(--primary-glow), inset 0 0 20px var(--primary-glow);
+                transform: scale(1.06);
+            }
+        }
+
+        .style-cyber-ring .heart-svg {
+            width: 28px;
+            height: 28px;
+        }
+        .style-cyber-ring #bpm {
+            font-size: 44px;
+        }
+        .style-cyber-ring .label {
+            font-size: 10px;
+            margin-top: -2px;
+        }
+        .style-cyber-ring .graph-container,
+        .style-cyber-ring .status {
+            display: none !important;
+        }
+
+        /* 10. glitch - Cyberpunk digital glitch HUD style */
+        .style-glitch {
+            background: rgba(5, 5, 10, 0.85);
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+            padding: 20px 24px;
+            font-family: 'JetBrains Mono', monospace;
+            position: relative;
+            border-radius: 4px;
+        }
+        .style-glitch::before, .style-glitch::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-color: #ff0055;
+            border-style: solid;
+            transition: all 0.3s ease;
+        }
+        .style-glitch::before {
+            top: -3px;
+            left: -3px;
+            border-width: 3px 0 0 3px;
+        }
+        .style-glitch::after {
+            bottom: -3px;
+            right: -3px;
+            border-width: 0 3px 3px 0;
+        }
+        .style-glitch #bpm {
+            font-size: 78px;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: -2.5px -2.5px 0 #ff0055, 2.5px 2.5px 0 #00f2fe;
+            animation: glitchBeat 0.3s infinite alternate;
+        }
+        .style-glitch .label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #00f2fe;
+            letter-spacing: 0.2em;
+        }
+        .style-glitch .heart-svg {
+            fill: #ff0055;
+            filter: drop-shadow(0 0 5px #ff0055);
+        }
+        .style-glitch .graph-container {
+            border: 1px solid rgba(0, 242, 254, 0.25);
             height: 60px;
+        }
+
+        @keyframes glitchBeat {
+            0% { text-shadow: -2.5px -2.5px 0 #ff0055, 2.5px 2.5px 0 #00f2fe; }
+            100% { text-shadow: -1px 2px 0 #ff0055, 3.5px -1.5px 0 #00f2fe; }
+        }
+
+        /* 11. dashboard - Sports tachometer arc meter */
+        .style-dashboard {
+            width: 220px;
+            height: 150px;
+            padding: 12px;
+            background: rgba(10, 10, 15, 0.85);
+            border: 1.5px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            overflow: visible;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+        .style-dashboard .db-gauge-wrapper {
+            position: absolute;
+            top: 8px;
+            width: 170px;
+            height: 105px;
+            display: flex !important;
+            justify-content: center;
+            align-items: center;
+        }
+        .style-dashboard .db-gauge {
+            width: 100%;
+            height: 100%;
+        }
+        .style-dashboard .db-track {
+            stroke: rgba(255, 255, 255, 0.06);
+        }
+        .style-dashboard .db-fill {
+            transition: stroke-dashoffset 0.4s cubic-bezier(0.1, 0.8, 0.2, 1);
+            filter: drop-shadow(0 0 5px var(--primary-glow));
+        }
+        .style-dashboard .db-center-info {
+            position: absolute;
+            bottom: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .style-dashboard .db-bpm-val {
+            font-size: 36px;
+            font-weight: 900;
+            line-height: 1;
+            color: var(--text-color);
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+        .style-dashboard .db-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--label-color);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        /* Hide default elements in dashboard style */
+        .style-dashboard .heart-container,
+        .style-dashboard .bpm-display-wrapper,
+        .style-dashboard .label,
+        .style-dashboard .graph-container,
+        .style-dashboard .status {
+            display: none !important;
+        }
+
+        /* Support for hiding heart icon */
+        .hide-heart .heart-container {
+            display: none !important;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Heart icon with pulse animation -->
-        <div class="heart">❤️</div>
-        
-        <!-- BPM Value -->
-        <div id="bpm">--</div>
-        
-        <!-- BPM Label -->
-        <div class="label">BPM</div>
-        
-        <!-- Heart rate graph -->
-        <div class="graph-container">
-            <canvas id="hrGraph"></canvas>
-        </div>
-        
-        <!-- Connection status (optional - can hide in OBS) -->
-        <div class="status">
-            <span class="status-dot" id="statusDot"></span>
-            <span id="statusText">Connecting...</span>
+    <div class="scale-wrapper">
+        <div class="container" id="widgetContainer">
+            <!-- Gauge Circular Ring (only rendered/used in style-gauge) -->
+            <svg class="gauge-ring" viewBox="0 0 160 160" style="display: none;" id="gaugeRing">
+                <circle class="gauge-bg" cx="80" cy="80" r="70"></circle>
+                <circle class="gauge-fill" id="gaugeFill" cx="80" cy="80" r="70"></circle>
+            </svg>
+
+            <!-- Dashboard Tachometer Arc (only rendered/used in style-dashboard) -->
+            <div class="db-gauge-wrapper" style="display: none;" id="dbGaugeWrapper">
+                <svg class="db-gauge" viewBox="0 0 200 120">
+                    <defs>
+                        <linearGradient id="dbGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#10b981" />
+                            <stop offset="50%" stop-color="#f59e0b" />
+                            <stop offset="100%" stop-color="#ef4444" />
+                        </linearGradient>
+                    </defs>
+                    <path class="db-track" d="M 30,100 A 70,70 0 0,1 170,100" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12" stroke-linecap="round"></path>
+                    <path class="db-fill" id="dbFill" d="M 30,100 A 70,70 0 0,1 170,100" fill="none" stroke="url(#dbGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220"></path>
+                </svg>
+                <div class="db-center-info">
+                    <span class="db-bpm-val" id="dbBpmVal">--</span>
+                    <span class="db-label">BPM</span>
+                </div>
+            </div>
+
+            <!-- Top layout for bar style -->
+            <div class="bar-top" style="display: none;" id="barTop">
+                <div class="bar-label-group">
+                    <div class="heart-container" id="barHeart"></div>
+                    <div class="label">Heart Rate</div>
+                </div>
+                <div class="bpm-display-wrapper">
+                    <span id="barBpmVal">--</span>
+                    <span class="label" style="font-size: 10px; margin-left: 2px;">bpm</span>
+                </div>
+            </div>
+
+            <!-- Standard Elements -->
+            <!-- Beating Heart Icon (Custom SVG) -->
+            <div class="heart-container" id="mainHeart">
+                <svg class="heart-svg" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+            
+            <!-- BPM Display -->
+            <div class="bpm-display-wrapper" id="mainBpmWrapper">
+                <span id="bpm">--</span>
+            </div>
+            
+            <!-- BPM Label -->
+            <div class="label" id="mainBpmLabel">BPM</div>
+            
+            <!-- ECG Waveform Canvas -->
+            <div class="graph-container" id="mainGraphContainer">
+                <canvas id="hrGraph"></canvas>
+            </div>
+
+            <!-- Bar style track element -->
+            <div class="bar-track" style="display: none; width: 100%;" id="barTrack">
+                <div class="bar-fill" id="barFill"></div>
+            </div>
+            
+            <!-- Connection Status -->
+            <div class="status" id="mainStatus">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Connecting...</span>
+            </div>
         </div>
     </div>
 
     <script>
         // ============================================
-        // CONFIGURATION
+        // CONFIGURATION & STATE
         // ============================================
-        
-        // How often to fetch BPM (milliseconds)
-        // Lower = more responsive, but more requests
-        // Recommended: 200-300ms
-        const REFRESH_INTERVAL = 250;
+        let REFRESH_INTERVAL = 250;
+        let lastBpm = '--';
+        let previousNumericBpm = null;
+        let isConnected = false;
+        let bpmAnimTimeout = null;
 
-        // ============================================
-        // BPM FETCHING
-        // ============================================
+        // ECG Graph Data
+        const ECG_POINTS = 300; 
+        const ecgBuffer = new Array(ECG_POINTS).fill(0.05);
+        let lastTimestamp = performance.now();
+        let phaseInBeat = 0; 
 
+        // DOM Elements
+        const body = document.body;
+        const container = document.getElementById('widgetContainer');
         const bpmElement = document.getElementById('bpm');
+        const mainHeart = document.getElementById('mainHeart');
         const statusDot = document.getElementById('statusDot');
         const statusText = document.getElementById('statusText');
-        const heartElement = document.querySelector('.heart');
         const graphCanvas = document.getElementById('hrGraph');
-        const container = document.querySelector('.container');
-
-        let lastBpm = '--';
-        let isConnected = false;
-
-        // ECG graph data (canvas-based)
-        const ECG_POINTS = 400; // độ phân giải ngang
-        const ecgBuffer = new Array(ECG_POINTS).fill(0);
-        let lastTimestamp = performance.now();
-        let phaseInBeat = 0; // 0..1 trong 1 chu kỳ tim
+        const gaugeRing = document.getElementById('gaugeRing');
+        const gaugeFill = document.getElementById('gaugeFill');
+        const barTop = document.getElementById('barTop');
+        const barHeart = document.getElementById('barHeart');
+        const barBpmVal = document.getElementById('barBpmVal');
+        const barTrack = document.getElementById('barTrack');
+        const barFill = document.getElementById('barFill');
+        const dbGaugeWrapper = document.getElementById('dbGaugeWrapper');
+        const dbFill = document.getElementById('dbFill');
+        const dbBpmVal = document.getElementById('dbBpmVal');
 
         // ============================================
-        // LAYOUT CONFIG (URL params)
+        // PARSE QUERY CONFIGURATION
         // ============================================
-
         const urlParams = new URLSearchParams(window.location.search);
-        const layout = urlParams.get('layout') || 'default'; // default | number-only | graph-only
-        const styleParam = urlParams.get('style') || 'default'; // default | minimal | compact | badge | ecg-only | gauge | bar | ticker
-        const colorParam = urlParams.get('color'); // ví dụ: ff0000
-        const bgParam = urlParams.get('bg');       // ví dụ: 00000000 hoặc 00000080
-        const showStatusParam = urlParams.get('status'); // on | off
+        
+        const styleParam = urlParams.get('style') || 'default'; // default, minimal, number-pulsoid, compact, badge, gauge, bar, ticker, ecg-only, cyber-ring, glitch, dashboard
+        const layoutParam = urlParams.get('layout') || 'default'; // fallback/legacy support
+        const fontParam = urlParams.get('font') || 'outfit'; 
+        const colorParam = urlParams.get('color'); 
+        const ecgColorParam = urlParams.get('ecg_color');
+        const ecgWidthParam = parseFloat(urlParams.get('ecg_width') || '2.5');
+        const ecgSpeedParam = parseFloat(urlParams.get('ecg_speed') || '1');
+        const glowParam = parseFloat(urlParams.get('glow') || '1');
+        const bgParam = urlParams.get('bg'); 
+        const statusParam = urlParams.get('status') || 'off'; // default status off for clean streaming overlay
+        const dynamicParam = urlParams.get('dynamic') !== 'off'; // default on: range dynamic colors
+        const scaleParam = parseFloat(urlParams.get('scale') || '1');
+        const heartStyleParam = urlParams.get('heart_style') || 'classic'; // classic, outline, hide
+        const gridParam = urlParams.get('grid') === 'on'; // default grid off
+        const intervalParam = parseInt(urlParams.get('interval') || '', 10);
 
-        if (layout === 'number-only') {
-            container.classList.add('layout-number-only');
-        } else if (layout === 'graph-only') {
-            container.classList.add('layout-graph-only');
+        if (!isNaN(intervalParam)) {
+            REFRESH_INTERVAL = Math.min(Math.max(intervalParam, 100), 2000);
         }
 
-        // Style tuỳ chọn (không ảnh hưởng đến tham số layout cũ)
-        if (styleParam && styleParam !== 'default') {
-            container.classList.add(`style-${styleParam}`);
+        // Apply scaling factor via CSS custom property
+        document.documentElement.style.setProperty('--scale-factor', scaleParam);
+        document.documentElement.style.setProperty('--glow-strength', glowParam);
+
+        // Fonts mapping
+        const fontMap = {
+            'outfit': "'Outfit', sans-serif",
+            'montserrat': "'Montserrat', sans-serif",
+            'jetbrains': "'JetBrains Mono', monospace",
+            'retro': "'Press Start 2P', monospace",
+            'inter': "'Inter', sans-serif"
+        };
+        if (fontMap[fontParam]) {
+            document.documentElement.style.setProperty('--font-family', fontMap[fontParam]);
         }
 
-        // Tùy chỉnh màu chữ BPM
+        // Apply Layout/Style Class
+        let activeStyle = styleParam;
+        if (layoutParam === 'number-only') activeStyle = 'minimal';
+        if (layoutParam === 'graph-only') activeStyle = 'ecg-only';
+        
+        container.classList.add(`style-${activeStyle}`);
+
+        // Custom static colors
+        let hasCustomColor = false;
         if (colorParam) {
-            bpmElement.style.color = `#${colorParam}`;
+            hasCustomColor = true;
+            const textHex = `#${colorParam}`;
+            document.documentElement.style.setProperty('--text-color', textHex);
+            document.documentElement.style.setProperty('--primary-color', textHex);
+            // Derive subtle glow
+            document.documentElement.style.setProperty('--primary-glow', hexToRgbA(textHex, 0.4));
         }
 
-        // Tùy chỉnh nền body (mặc định trong suốt cho OBS)
+        if (ecgColorParam) {
+            const ecgHex = `#${ecgColorParam}`;
+            document.documentElement.style.setProperty('--ecg-line-color', ecgHex);
+            document.documentElement.style.setProperty('--ecg-glow-color', hexToRgbA(ecgHex, 0.6));
+        } else if (colorParam) {
+            // match ecg color to bpm text color if no ecg color is specified
+            const textHex = `#${colorParam}`;
+            document.documentElement.style.setProperty('--ecg-line-color', textHex);
+            document.documentElement.style.setProperty('--ecg-glow-color', hexToRgbA(textHex, 0.6));
+        }
+
+        // Custom backgrounds
         if (bgParam) {
-            // cho phép cả dạng aarrggbb hoặc rrggbb
             if (bgParam.length === 8) {
                 const a = parseInt(bgParam.substring(0, 2), 16) / 255;
                 const r = parseInt(bgParam.substring(2, 4), 16);
                 const g = parseInt(bgParam.substring(4, 6), 16);
                 const b = parseInt(bgParam.substring(6, 8), 16);
-                document.body.style.backgroundColor = `rgba(${r}, ${g}, ${b}, ${a})`;
-            } else if (bgParam.length === 6) {
-                document.body.style.backgroundColor = `#${bgParam}`;
+                document.documentElement.style.setProperty('--bg-color', `rgba(${r}, ${g}, ${b}, ${a}`);
+            } else {
+                document.documentElement.style.setProperty('--bg-color', `#${bgParam}`);
             }
         }
 
-        // Ẩn/hiện status
-        if (showStatusParam === 'off') {
-            document.querySelector('.status').style.display = 'none';
+        // Setup Heart Style
+        if (heartStyleParam === 'hide') {
+            container.classList.add('hide-heart');
+        } else if (heartStyleParam === 'outline') {
+            // Swap SVG contents of heart to outline style
+            const svgHearts = document.querySelectorAll('.heart-svg');
+            svgHearts.forEach(svg => {
+                svg.style.fill = 'none';
+                svg.style.stroke = 'currentColor';
+                svg.style.strokeWidth = '2px';
+            });
+        }
+
+        // Adjust HTML layout elements for specific styles
+        if (activeStyle === 'gauge') {
+            gaugeRing.style.display = 'block';
+        } else if (activeStyle === 'dashboard') {
+            dbGaugeWrapper.style.display = 'block';
+        } else if (activeStyle === 'bar') {
+            barTop.style.display = 'flex';
+            barTrack.style.display = 'block';
+            
+            // Move heart SVG to barTop
+            if (heartStyleParam !== 'hide') {
+                barHeart.appendChild(mainHeart.firstElementChild.cloneNode(true));
+            }
+            // Hide standard layouts
+            mainHeart.style.display = 'none';
+            document.getElementById('mainBpmWrapper').style.display = 'none';
+            document.getElementById('mainBpmLabel').style.display = 'none';
+        }
+
+        // Show/hide connection status
+        if (statusParam === 'on') {
+            document.getElementById('mainStatus').style.display = 'flex';
+        } else {
+            document.getElementById('mainStatus').style.display = 'none';
         }
 
         // ============================================
-        // GRAPH ECG (canvas) - chạy theo nhịp đập
+        // DYNAMIC COLOR RANGES (Streamer adaptive mode)
         // ============================================
+        // Thresholds: Calm, Normal, Active, Intense, Peak
+        function updateAdaptiveColors(bpm) {
+            if (!dynamicParam || hasCustomColor) return;
 
-        function ecgWave(phase) {
-            // phase: 0..1 trong 1 chu kỳ tim
-            // Mô phỏng dạng ECG đơn giản: baseline -> spike -> T-wave
-            if (phase < 0.15) {
-                // baseline nhẹ
-                return 0.05;
-            } else if (phase < 0.2) {
-                // spike lên cao
-                return 1.0;
-            } else if (phase < 0.25) {
-                // tụt xuống dưới baseline
-                return -0.4;
-            } else if (phase < 0.5) {
-                // trở lại baseline
-                return 0.1;
-            } else if (phase < 0.7) {
-                // T-wave nhỏ
-                return 0.3;
+            let color = '#10b981'; // Green (default / calm)
+            let ecgColor = '#10b981';
+            let label = 'rgba(255, 255, 255, 0.7)';
+
+            if (bpm >= 75 && bpm < 100) {
+                // Chill Normal - cyan/emerald
+                color = '#00f2fe';
+                ecgColor = '#00f2fe';
+            } else if (bpm >= 100 && bpm < 120) {
+                // Active - yellow/orange
+                color = '#f59e0b';
+                ecgColor = '#f59e0b';
+            } else if (bpm >= 120 && bpm < 150) {
+                // Intense cardio - red
+                color = '#ef4444';
+                ecgColor = '#ef4444';
+            } else if (bpm >= 150) {
+                // Peak/Extreme - violet/pink
+                color = '#ec4899';
+                ecgColor = '#ec4899';
+            }
+
+            document.documentElement.style.setProperty('--primary-color', color);
+            document.documentElement.style.setProperty('--primary-glow', hexToRgbA(color, 0.55));
+            
+            if (!ecgColorParam) {
+                document.documentElement.style.setProperty('--ecg-line-color', ecgColor);
+                document.documentElement.style.setProperty('--ecg-glow-color', hexToRgbA(ecgColor, 0.7));
+            }
+        }
+
+        // ============================================
+        // ANIMATION BEATS & STRETCH
+        // ============================================
+        function triggerBpmFeedback(nextBpm) {
+            const bpmNum = parseInt(nextBpm);
+            if (isNaN(bpmNum) || bpmNum <= 0) return;
+
+            // Update color adaptation
+            updateAdaptiveColors(bpmNum);
+
+            // Update Progress Gauges / Bars / Speedometers
+            if (activeStyle === 'gauge') {
+                // Map 50-180 BPM to gauge rotation
+                const minBpm = 50;
+                const maxBpm = 180;
+                const pct = Math.min(Math.max((bpmNum - minBpm) / (maxBpm - minBpm), 0), 1);
+                // Circle perimeter is 2 * PI * 70 ≈ 440
+                const offset = 440 - (pct * 440);
+                gaugeFill.style.strokeDashoffset = offset;
+            } else if (activeStyle === 'dashboard') {
+                const minBpm = 50;
+                const maxBpm = 180;
+                const pct = Math.min(Math.max((bpmNum - minBpm) / (maxBpm - minBpm), 0), 1);
+                // Arc stroke-dasharray is 220
+                const offset = 220 - (pct * 220);
+                if (dbFill) dbFill.style.strokeDashoffset = offset;
+                if (dbBpmVal) dbBpmVal.innerText = bpmNum;
+            } else if (activeStyle === 'bar') {
+                const minBpm = 50;
+                const maxBpm = 180;
+                const pct = Math.min(Math.max((bpmNum - minBpm) / (maxBpm - minBpm), 0), 1) * 100;
+                barFill.style.width = `${pct}%`;
+            }
+
+            // Sync heartbeat speed
+            const beatDuration = 60 / bpmNum;
+            const heartIcons = document.querySelectorAll('.heart-svg');
+            heartIcons.forEach(svg => {
+                svg.style.animationDuration = `${beatDuration}s`;
+            });
+
+            // If cyber-ring style, sync container pulse animation duration too
+            if (activeStyle === 'cyber-ring') {
+                container.style.animationDuration = `${beatDuration}s`;
+            }
+
+            // Handle scale pulses for number styling
+            if (previousNumericBpm === null || bpmNum === previousNumericBpm) {
+                previousNumericBpm = bpmNum;
+                return;
+            }
+
+            const targetElement = (activeStyle === 'bar') ? barBpmVal : bpmElement;
+
+            targetElement.classList.remove('bpm-pulse-up', 'bpm-pulse-down');
+            void targetElement.offsetWidth; // Force reflow
+            
+            if (bpmNum > previousNumericBpm) {
+                targetElement.classList.add('bpm-pulse-up');
             } else {
-                // baseline cuối chu kỳ
-                return 0.05;
+                targetElement.classList.add('bpm-pulse-down');
+            }
+
+            if (bpmAnimTimeout) clearTimeout(bpmAnimTimeout);
+            bpmAnimTimeout = setTimeout(() => {
+                targetElement.classList.remove('bpm-pulse-up', 'bpm-pulse-down');
+            }, 300);
+
+            previousNumericBpm = bpmNum;
+        }
+
+        // ============================================
+        // ECG WAVEFORM GENERATOR & CANVAS DRAWER
+        // ============================================
+        function getEcgWaveValue(phase) {
+            // Simulation of realistic ECG (P Q R S T Complex)
+            // phase: 0 to 1
+            if (phase < 0.1) {
+                return 0.02; // Isopotential line
+            } else if (phase < 0.16) {
+                // P Wave: atrial depolarization (small positive curve)
+                const pPhase = (phase - 0.1) / 0.06;
+                return 0.07 * Math.sin(pPhase * Math.PI);
+            } else if (phase < 0.20) {
+                return 0.02; // PR segment
+            } else if (phase < 0.22) {
+                // Q Wave: initial ventricular depolarization (small dip)
+                const qPhase = (phase - 0.20) / 0.02;
+                return 0.02 - 0.08 * qPhase;
+            } else if (phase < 0.25) {
+                // R Wave: ventricular depolarization spike (massive vertical spike)
+                const rPhase = (phase - 0.22) / 0.03;
+                return -0.06 + 1.16 * Math.sin(rPhase * Math.PI / 2);
+            } else if (phase < 0.28) {
+                // S Wave: late ventricular depolarization (deep negative dip)
+                const sPhase = (phase - 0.25) / 0.03;
+                return 1.10 - 1.45 * Math.sin(sPhase * Math.PI / 2);
+            } else if (phase < 0.31) {
+                // ST Segment recovery
+                const stPhase = (phase - 0.28) / 0.03;
+                return -0.35 + 0.37 * stPhase;
+            } else if (phase < 0.44) {
+                // T Wave: ventricular repolarization (broader dome)
+                const tPhase = (phase - 0.31) / 0.13;
+                return 0.02 + 0.22 * Math.sin(tPhase * Math.PI);
+            } else {
+                return 0.02; // Isopotential baseline
             }
         }
 
@@ -427,56 +1014,60 @@
             const width = (graphCanvas.width = rect.width * window.devicePixelRatio);
             const height = (graphCanvas.height = rect.height * window.devicePixelRatio);
 
-            const dt = (timestamp - lastTimestamp) / 1000; // giây
+            const dt = (timestamp - lastTimestamp) / 1000; // time delta in seconds
             lastTimestamp = timestamp;
 
-            // Tính chu kỳ dựa trên BPM cuối cùng
             const bpmNum = parseInt(lastBpm);
-            const bpmSafe = !isNaN(bpmNum) && bpmNum > 0 ? bpmNum : 60;
-            const period = 60 / bpmSafe; // giây / nhịp
+            const bpmSafe = !isNaN(bpmNum) && bpmNum > 0 ? bpmNum : 70;
+            const period = 60 / bpmSafe; // duration of 1 beat in seconds
 
-            // Tiến pha
-            phaseInBeat += dt / period;
+            // Advance ECG phase based on speed parameter
+            phaseInBeat += (dt / period) * ecgSpeedParam;
             while (phaseInBeat > 1) phaseInBeat -= 1;
 
-            // Lấy giá trị ECG mới
-            const value = ecgWave(phaseInBeat);
+            // Fetch simulated ECG value
+            const waveVal = getEcgWaveValue(phaseInBeat);
 
-            // Đẩy vào buffer (scroll từ phải sang trái)
-            ecgBuffer.push(value);
+            // Shift buffer and insert new value
+            ecgBuffer.push(waveVal);
             if (ecgBuffer.length > ECG_POINTS) ecgBuffer.shift();
 
-            // Vẽ nền
+            // Clear Background
             ctx.clearRect(0, 0, width, height);
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-            ctx.fillRect(0, 0, width, height);
 
-            // Lưới nhẹ
-            ctx.strokeStyle = 'rgba(0, 255, 0, 0.12)';
-            ctx.lineWidth = 1;
-            const gridSize = 10 * window.devicePixelRatio;
-            for (let x = 0; x < width; x += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, height);
-                ctx.stroke();
-            }
-            for (let y = 0; y < height; y += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(width, y);
-                ctx.stroke();
+            // Draw ECG grid if enabled
+            if (gridParam) {
+                ctx.strokeStyle = varColor('--ecg-grid-color', 'rgba(255, 255, 255, 0.04)');
+                ctx.lineWidth = 1;
+                const cellSize = 12 * window.devicePixelRatio;
+                
+                // Vertical grid lines
+                for (let x = 0; x < width; x += cellSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, height);
+                    ctx.stroke();
+                }
+                // Horizontal grid lines
+                for (let y = 0; y < height; y += cellSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(width, y);
+                    ctx.stroke();
+                }
             }
 
-            // Đường ECG
-            ctx.beginPath();
+            // Draw Glow Wave Line
             const midY = height / 2;
-            const amp = height * 0.35;
+            const amp = height * 0.40;
             const stepX = width / (ECG_POINTS - 1);
 
+            ctx.beginPath();
             ecgBuffer.forEach((v, i) => {
                 const x = i * stepX;
-                const y = midY - v * amp;
+                // Add minor random noise to make the ECG feel organic/real
+                const noise = (Math.random() - 0.5) * 0.008;
+                const y = midY - (v + noise) * amp;
                 if (i === 0) {
                     ctx.moveTo(x, y);
                 } else {
@@ -484,58 +1075,98 @@
                 }
             });
 
-            ctx.strokeStyle = 'rgba(0, 255, 0, 0.9)';
-            ctx.lineWidth = 2 * window.devicePixelRatio;
-            ctx.shadowColor = 'rgba(0, 255, 0, 0.8)';
-            ctx.shadowBlur = 8 * window.devicePixelRatio;
+            const ecgStrokeColor = varColor('--ecg-line-color', '#00ff87');
+            const ecgGlowColor = varColor('--ecg-glow-color', 'rgba(0, 255, 135, 0.6)');
+
+            ctx.strokeStyle = ecgStrokeColor;
+            ctx.lineWidth = ecgWidthParam * window.devicePixelRatio;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            // Apply glow styling if strength is > 0
+            if (glowParam > 0) {
+                ctx.shadowColor = ecgGlowColor;
+                ctx.shadowBlur = 8 * glowParam * window.devicePixelRatio;
+            } else {
+                ctx.shadowBlur = 0;
+            }
+            
             ctx.stroke();
 
-            // Loop
+            // Loop frame animation
             requestAnimationFrame(drawEcgFrame);
         }
 
-        // Bắt đầu animation ECG
+        // Start animation loop
         requestAnimationFrame(drawEcgFrame);
 
-        /**
-         * Fetch latest BPM from server
-         */
+        // Helper to grab CSS custom properties dynamically
+        function varColor(varName, fallback) {
+            const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+            return val || fallback;
+        }
+
+        function hexToRgbA(hex, alpha) {
+            let c;
+            if (/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex)) {
+                c = hex.substring(1).split('');
+                if (c.length === 3) {
+                    c = [c[0], c[0], c[1], c[1], c[2], c[2]];
+                }
+                c = '0x' + c.join('');
+                return `rgba(${[(c >> 16) & 255, (c >> 8) & 255, c & 255].join(',')},${alpha})`;
+            }
+            return hex;
+        }
+
+        // ============================================
+        // WEBSOCKET OR SERVER FETCHER
+        // ============================================
         async function fetchBpm() {
+            // Skip fetching if simulated BPM mode is active
+            if (window.isSimulating) return;
+
             try {
                 const response = await fetch('/data');
-                const bpm = await response.text();
+                const bpm = (await response.text()).trim();
                 
-                // Update BPM display
-                bpmElement.innerText = bpm;
-                
-                // Update connection status
-                if (bpm !== '--' && bpm !== 'undefined') {
-                    setConnected(true);
-                    
-                    // Adjust heart animation speed based on BPM
-                    const bpmNum = parseInt(bpm);
-                    if (!isNaN(bpmNum) && bpmNum > 0) {
-                        const duration = 60 / bpmNum; // seconds per beat
-                        heartElement.style.animationDuration = `${duration}s`;
-                    }
+                // Update displays
+                if (activeStyle === 'bar') {
+                    barBpmVal.innerText = bpm;
+                } else if (activeStyle === 'dashboard') {
+                    if (dbBpmVal) dbBpmVal.innerText = bpm;
                 } else {
-                    setConnected(false);
+                    bpmElement.innerText = bpm;
                 }
                 
-                lastBpm = bpm;
+                if (bpm !== '--' && bpm !== 'undefined' && bpm !== '') {
+                    setConnected(true);
+                    triggerBpmFeedback(bpm);
+                    lastBpm = bpm;
+                } else {
+                    setConnected(false);
+                    // Reset speeds
+                    const heartIcons = document.querySelectorAll('.heart-svg');
+                    heartIcons.forEach(svg => svg.style.animationDuration = '1.2s');
+                    if (activeStyle === 'dashboard' && dbBpmVal) {
+                        dbBpmVal.innerText = '--';
+                    }
+                }
             } catch (error) {
                 console.error('Failed to fetch BPM:', error);
                 setConnected(false);
-                bpmElement.innerText = '--';
+                if (activeStyle === 'bar') {
+                    barBpmVal.innerText = '--';
+                } else if (activeStyle === 'dashboard') {
+                    if (dbBpmVal) dbBpmVal.innerText = '--';
+                } else {
+                    bpmElement.innerText = '--';
+                }
             }
         }
 
-        /**
-         * Update connection status indicator
-         */
         function setConnected(connected) {
             isConnected = connected;
-            
             if (connected) {
                 statusDot.classList.add('connected');
                 statusText.innerText = 'Connected';
@@ -545,11 +1176,34 @@
             }
         }
 
-        // Start fetching BPM
+        // Start REST pulling
         setInterval(fetchBpm, REFRESH_INTERVAL);
-        
-        // Initial fetch
         fetchBpm();
+
+        // ============================================
+        // LIVE SIMULATOR LISTENER (for Config Preview)
+        // ============================================
+        window.isSimulating = false;
+        window.addEventListener('message', (event) => {
+            const data = event.data;
+            if (data && data.type === 'SIMULATE_BPM') {
+                window.isSimulating = true;
+                const simBpm = parseInt(data.bpm);
+                
+                setConnected(true);
+                
+                if (activeStyle === 'bar') {
+                    barBpmVal.innerText = simBpm;
+                } else if (activeStyle === 'dashboard') {
+                    if (dbBpmVal) dbBpmVal.innerText = simBpm;
+                } else {
+                    bpmElement.innerText = simBpm;
+                }
+                
+                triggerBpmFeedback(simBpm);
+                lastBpm = simBpm;
+            }
+        });
     </script>
 </body>
 </html>

@@ -152,11 +152,39 @@ You can use any heart-themed icon.
 ```bash
 cd tizen-heart-rate
 
-# Package the app
-tizen package -t wgt -s <YOUR_CERTIFICATE_PROFILE>
+# Build + package the app
+tizen build-web
+tizen package -t wgt -s <YOUR_CERTIFICATE_PROFILE> -- .buildResult
 
-# Install on watch
-tizen install -n HRStreamer.wgt -t <DEVICE_ID>
+# List connected devices to get DEVICE_ID
+sdb devices
+
+# Install on watch (quote file name if it contains spaces)
+tizen install -n "HR Streamer.wgt" -t <DEVICE_ID>
+```
+
+### Step 5B: Import Author + Samsung Distributor/Partner Certificate
+
+If installation fails with parsing/signature errors, import your certificate profile and rebuild package.
+
+1. Open **Tizen Studio** → **Tools** → **Certificate Manager**
+2. Click **+** (or **Import**) to add an existing profile
+3. For **Author Certificate**:
+  - Select your `.p12` (author) file
+  - Enter author password
+4. For **Distributor Certificate**:
+  - Select **Samsung** distributor certificate (for real Galaxy Watch)
+  - If you have a Samsung partner/distributor `.p12`, import it and enter its password
+5. Save profile (example: `galaxy_watch_profile`)
+6. In project, set this profile as active, then rebuild and repackage
+
+CLI example after importing profile:
+
+```bash
+cd tizen-heart-rate
+tizen build-web
+tizen package -t wgt -s galaxy_watch_profile -- .buildResult
+tizen install -n "HR Streamer.wgt" -t <DEVICE_ID>
 ```
 
 ### Step 6: Using the Watch App
@@ -213,6 +241,28 @@ tizen install -n HRStreamer.wgt -t <DEVICE_ID>
 | sdb not found | Add Tizen Studio tools to PATH |
 | Connection refused | Enable debugging on watch, restart watch |
 | Certificate error | Create Samsung certificate in Tizen Studio |
+| Parsing error `-19` on install | Delete old `.wgt`, package from `.buildResult` only, then install the new file |
+
+#### Fix for Parsing Error `-19`
+
+This error commonly happens when packaging from the project root and accidentally including an old `.wgt` inside the new `.wgt`.
+
+Use this clean flow:
+
+```bash
+cd tizen-heart-rate
+
+# Remove old package artifacts in project root
+del "*.wgt"
+
+# Rebuild and package from build output only
+tizen build-web
+tizen package -t wgt -s <YOUR_CERTIFICATE_PROFILE> -- .buildResult
+
+# Verify connected watch and install new package
+sdb devices
+tizen install -n "HR Streamer.wgt" -t <DEVICE_ID>
+```
 
 ### Allow Through Windows Firewall
 

@@ -3,167 +3,476 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Heart Rate Overlay Config</title>
+    <title>Heart Rate Overlay Configurator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
     <style>
-        body {
+        :root {
+            --bg-dark: #07070c;
+            --card-bg: rgba(20, 20, 35, 0.6);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-color: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --accent-hover: #4f46e5;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --success-color: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.2);
+            --danger-color: #ef4444;
+        }
+
+        * {
             margin: 0;
-            padding: 20px;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #0b0b10;
-            color: #f5f5f5;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.1) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        header {
+            max-width: 1200px;
+            margin: 0 auto 24px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         h1 {
-            margin-bottom: 4px;
-            font-size: 22px;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        h2 {
-            font-size: 16px;
-            margin: 16px 0 8px;
-            color: #c5c7ff;
-        }
-
-        .sub {
+        .header-status {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            padding: 6px 14px;
+            border-radius: 99px;
             font-size: 13px;
-            color: #9ea0b8;
-            margin-bottom: 16px;
+            font-weight: 600;
+            color: #34d399;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.05);
         }
 
-        .layout {
+        .status-pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse-ring 1.5s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .main-layout {
+            max-width: 1200px;
+            margin: 0 auto;
             display: grid;
-            grid-template-columns: minmax(260px, 320px) minmax(320px, 1fr);
-            gap: 20px;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 24px;
             align-items: flex-start;
         }
 
-        .card {
-            background: #14141e;
+        .config-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #a5b4fc;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-left: 3px solid var(--accent-color);
+            padding-left: 10px;
+            margin-bottom: 4px;
+        }
+
+        /* 1. Style visual grid */
+        .style-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px;
+        }
+
+        .style-option {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1.5px solid rgba(255, 255, 255, 0.05);
             border-radius: 12px;
-            border: 1px solid #23233a;
-            padding: 14px 16px 16px;
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+            padding: 14px 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .style-option:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .style-option.selected {
+            background: rgba(99, 102, 241, 0.12);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.15);
+        }
+
+        .style-option-icon {
+            font-size: 24px;
+            opacity: 0.8;
+            transition: transform 0.2s ease;
+        }
+
+        .style-option.selected .style-option-icon {
+            transform: scale(1.15);
+            opacity: 1;
+        }
+
+        .style-option-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .style-option-desc {
+            font-size: 10px;
+            color: var(--text-muted);
+            line-height: 1.2;
+        }
+
+        /* Preset buttons */
+        .presets-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .preset-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .preset-btn:active {
+            transform: translateY(0);
+        }
+
+        .preset-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        /* Controls Grid */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
         label {
             font-size: 13px;
-            margin-bottom: 3px;
-            display: block;
-            color: #d6d7f5;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
-        select,
-        input[type="text"],
-        input[type="color"],
-        input[type="number"] {
+        .label-val {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-color);
+            font-size: 12px;
+        }
+
+        select, input[type="text"] {
             width: 100%;
-            padding: 6px 8px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 8px;
-            border: 1px solid #2b2b45;
-            background: #141422;
-            color: #f5f5ff;
+            padding: 10px 12px;
+            color: var(--text-main);
             font-size: 13px;
             outline: none;
-            box-sizing: border-box;
+            font-family: inherit;
+            transition: all 0.2s ease;
         }
 
-        select:focus,
-        input[type="text"]:focus,
-        input[type="color"]:focus,
-        input[type="number"]:focus {
-            border-color: #4f46e5;
-            box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.6);
+        select:focus, input[type="text"]:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.25);
+            background: rgba(0, 0, 0, 0.6);
         }
 
-        .row {
+        /* Color custom pickers */
+        .color-picker-row {
             display: flex;
-            gap: 10px;
+            gap: 12px;
         }
 
-        .row > div {
+        .color-input-wrapper {
             flex: 1;
-        }
-
-        .checkbox-row {
             display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 6px;
-            font-size: 13px;
-            color: #d6d7f5;
-        }
-
-        input[type="checkbox"] {
-            width: 14px;
-            height: 14px;
-            accent-color: #4ade80;
-        }
-
-        .url-group {
-            margin-top: 10px;
-        }
-
-        .url-input-row {
-            display: flex;
-            gap: 8px;
-            margin-top: 4px;
-        }
-
-        .url-input-row input[type="text"] {
-            flex: 1;
-        }
-
-        button {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 8px;
-            border: none;
-            padding: 6px 10px;
-            font-size: 13px;
-            cursor: pointer;
-            background: #4f46e5;
-            color: #f9fafb;
-            display: inline-flex;
+            padding: 6px 8px;
             align-items: center;
-            gap: 4px;
+            gap: 8px;
         }
 
-        button:hover {
-            background: #4338ca;
+        .color-input-wrapper input[type="color"] {
+            border: none;
+            background: none;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            border-radius: 4px;
         }
 
-        button:active {
-            transform: translateY(1px);
+        .color-input-wrapper input[type="text"] {
+            border: none;
+            padding: 0;
+            background: transparent;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
         }
 
-        .hint {
-            font-size: 12px;
-            color: #9ea0b8;
-            margin-top: 4px;
+        /* Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.08);
+            outline: none;
+            margin: 10px 0;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            cursor: pointer;
+            box-shadow: 0 0 8px var(--accent-color);
+            transition: transform 0.1s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Toggle switches */
+        .toggles-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 10px 14px;
+            border-radius: 10px;
+        }
+
+        .toggle-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 38px;
+            height: 20px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: .3s cubic-bezier(0.16, 1, 0.3, 1);
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s cubic-bezier(0.16, 1, 0.3, 1);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--success-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(18px);
+            box-shadow: 0 0 5px var(--success-glow);
+        }
+
+        /* RIGHT PANEL: PREVIEW & SIMULATOR */
+        .preview-sticky-panel {
+            position: sticky;
+            top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
         }
 
         .preview-card {
-            height: 260px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            height: 330px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 12px;
         }
 
         .preview-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 12px;
-            color: #9ea0b8;
         }
 
-        .preview-frame-wrapper {
+        .preview-badge {
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            color: #a5b4fc;
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .preview-badge-dot {
+            width: 6px;
+            height: 6px;
+            background: #a5b4fc;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #a5b4fc;
+        }
+
+        .preview-dimensions {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .iframe-container {
             flex: 1;
-            background: #050508;
-            border-radius: 10px;
-            border: 1px solid #23233a;
+            background-color: #030305;
+            background-image: 
+                radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
+                radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+            background-size: 16px 16px;
+            background-position: 0 0, 8px 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
+            position: relative;
         }
 
         iframe {
@@ -173,225 +482,881 @@
             background: transparent;
         }
 
-        .pill {
-            display: inline-flex;
+        /* Simulation Card */
+        .sim-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .sim-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sim-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ec4899;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
             align-items: center;
             gap: 6px;
-            padding: 3px 8px;
-            border-radius: 999px;
+        }
+
+        .sim-val {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ec4899;
+            font-family: 'JetBrains Mono', monospace;
+            text-shadow: 0 0 10px rgba(236, 72, 153, 0.25);
+        }
+
+        /* OBS URL Copy Widget */
+        .url-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 14px;
+            border-radius: 12px;
+        }
+
+        .url-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .url-output {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: #a5b4fc;
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            outline: none;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .btn-copy {
+            background: var(--accent-color);
+            border: none;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 6px;
+            padding: 0 16px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 12px var(--accent-glow);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-copy:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px var(--accent-glow);
+        }
+
+        .btn-copy:active {
+            transform: translateY(0);
+        }
+
+        .toast-notify {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+
+        .toast-notify.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .instructions-hint {
             font-size: 11px;
-            background: rgba(15, 23, 42, 0.9);
-            border: 1px solid #374151;
+            color: var(--text-muted);
+            line-height: 1.4;
         }
 
-        .pill-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 999px;
-            background: #22c55e;
-            box-shadow: 0 0 6px #22c55e;
-        }
-
-        .small {
-            font-size: 11px;
-        }
-
-        @media (max-width: 720px) {
-            .layout {
+        @media (max-width: 860px) {
+            .main-layout {
                 grid-template-columns: 1fr;
+            }
+            .preview-sticky-panel {
+                position: static;
             }
         }
     </style>
 </head>
 <body>
-    <h1>Cấu hình Heart Rate Overlay</h1>
-    <div class="sub">
-        Chọn kiểu hiển thị, màu sắc, nền... Trang này sẽ sinh sẵn URL để dùng cho <strong>OBS Browser Source</strong> và cho bạn xem thử preview.
-    </div>
+    <header>
+        <h1>
+            <svg style="width: 28px; height: 28px; fill: #ef4444;" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            Heart Rate Overlay Configurator
+        </h1>
+        <div class="header-status" id="serverStatus">
+            <span class="status-pulse-dot"></span>
+            <span id="serverStatusText">Fetching Status...</span>
+        </div>
+    </header>
 
-    <div class="layout">
-        <div class="card">
-            <h2>1. Kiểu hiển thị</h2>
-
-            <label for="styleSelect">Style</label>
-            <select id="styleSelect">
-                <option value="default">Default (icon + số + ECG)</option>
-                <option value="minimal">Minimal (chỉ số to)</option>
-                <option value="compact">Compact (ngang, có ECG)</option>
-                <option value="badge">Badge nhỏ</option>
-                <option value="gauge">Gauge tròn</option>
-                <option value="bar">Thanh ngang (bar)</option>
-                <option value="ticker">Thanh ticker</option>
-                <option value="ecg-only">Chỉ ECG (waveform)</option>
-            </select>
-
-            <div style="height: 10px;"></div>
-
-            <label for="layoutSelect">Layout (tùy chọn, giữ cho tương thích cũ)</label>
-            <select id="layoutSelect">
-                <option value="default">Default</option>
-                <option value="number-only">Number only (ẩn graph)</option>
-                <option value="graph-only">Graph only (ẩn số)</option>
-            </select>
-
-            <h2>2. Màu & nền</h2>
-
-            <div class="row">
-                <div>
-                    <label for="colorInput">Màu chữ BPM</label>
-                    <input type="color" id="colorInput" value="#ffffff" />
+    <main class="main-layout">
+        <!-- LEFT PANEL: SETTINGS -->
+        <div class="config-card">
+            <!-- 1. STYLE SELECTION GRID -->
+            <section>
+                <div class="section-title">1. Chọn kiểu hiển thị (Layout Style)</div>
+                <div class="style-grid" id="styleGrid">
+                    <div class="style-option selected" data-style="default">
+                        <span class="style-option-icon">❤️</span>
+                        <div class="style-option-title">Default Layout</div>
+                        <div class="style-option-desc">Đầy đủ icon, số tim và biểu đồ ECG</div>
+                    </div>
+                    <div class="style-option" data-style="minimal">
+                        <span class="style-option-icon">💬</span>
+                        <div class="style-option-title">Minimalist</div>
+                        <div class="style-option-desc">Chỉ hiển thị số lớn tối giản, sắc nét</div>
+                    </div>
+                    <div class="style-option" data-style="number-pulsoid">
+                        <span class="style-option-icon">💓</span>
+                        <div class="style-option-title">BPM Pulsoid</div>
+                        <div class="style-option-desc">Chỉ số tự động phồng to/nhấp nháy theo nhịp</div>
+                    </div>
+                    <div class="style-option" data-style="compact">
+                        <span class="style-option-icon">📊</span>
+                        <div class="style-option-title">Compact</div>
+                        <div class="style-option-desc">Hàng ngang gọn gàng kèm ECG nhỏ gọn</div>
+                    </div>
+                    <div class="style-option" data-style="badge">
+                        <span class="style-option-icon">💊</span>
+                        <div class="style-option-title">Pill Badge</div>
+                        <div class="style-option-desc">Dạng viên thuốc bo tròn nhỏ xinh xắn</div>
+                    </div>
+                    <div class="style-option" data-style="gauge">
+                        <span class="style-option-icon">⭕</span>
+                        <div class="style-option-title">Radial Gauge</div>
+                        <div class="style-option-desc">Mặt đồng hồ tròn, viền sáng chạy theo BPM</div>
+                    </div>
+                    <div class="style-option" data-style="bar">
+                        <span class="style-option-icon">➖</span>
+                        <div class="style-option-title">Health Bar</div>
+                        <div class="style-option-desc">Thanh ngang đầy vơi như thanh máu HP</div>
+                    </div>
+                    <div class="style-option" data-style="ticker">
+                        <span class="style-option-icon">🎞️</span>
+                        <div class="style-option-title">Ticker Banner</div>
+                        <div class="style-option-desc">Dải ruy băng chạy dài thích hợp góc dưới</div>
+                    </div>
+                    <div class="style-option" data-style="ecg-only">
+                        <span class="style-option-icon">📈</span>
+                        <div class="style-option-title">ECG Curve Only</div>
+                        <div class="style-option-desc">Chỉ vẽ đường điện tâm đồ nhấp nháy</div>
+                    </div>
+                    <div class="style-option" data-style="cyber-ring">
+                        <span class="style-option-icon">💫</span>
+                        <div class="style-option-title">Neon Cyber Ring</div>
+                        <div class="style-option-desc">Vòng sáng Neon nhấp nháy đồng bộ nhịp tim</div>
+                    </div>
+                    <div class="style-option" data-style="glitch">
+                        <span class="style-option-icon">👾</span>
+                        <div class="style-option-title">Glitch HUD</div>
+                        <div class="style-option-desc">Phong cách HUD Sci-Fi nhiễu sóng cá tính</div>
+                    </div>
+                    <div class="style-option" data-style="dashboard">
+                        <span class="style-option-icon">🏎️</span>
+                        <div class="style-option-title">Tachometer Arc</div>
+                        <div class="style-option-desc">Đồng hồ vòng tua xe đua thể thao chuyên nghiệp</div>
+                    </div>
                 </div>
-                <div>
-                    <label for="bgColorInput">Màu nền</label>
-                    <input type="color" id="bgColorInput" value="#000000" />
+            </section>
+
+            <!-- 2. QUICK STYLE PRESETS -->
+            <section>
+                <div class="section-title">2. Phím nóng Preset (Quick Themes)</div>
+                <div class="presets-row">
+                    <button class="preset-btn" data-preset="dynamic">
+                        <span class="preset-dot" style="background: linear-gradient(135deg, #10b981, #f59e0b, #ef4444);"></span>
+                        Dynamic Spectrum (Mặc định)
+                    </button>
+                    <button class="preset-btn" data-preset="cyberpunk">
+                        <span class="preset-dot" style="background: #ff0055; box-shadow: 0 0 6px #ff0055;"></span>
+                        Cyberpunk Neon (Hồng/Xanh)
+                    </button>
+                    <button class="preset-btn" data-preset="valorant">
+                        <span class="preset-dot" style="background: #ff4655; box-shadow: 0 0 6px #ff4655;"></span>
+                        Valorant Agent (Đỏ tươi)
+                    </button>
+                    <button class="preset-btn" data-preset="emerald">
+                        <span class="preset-dot" style="background: #00ff87; box-shadow: 0 0 6px #00ff87;"></span>
+                        Emerald Glow (Xanh Lục)
+                    </button>
+                    <button class="preset-btn" data-preset="retro">
+                        <span class="preset-dot" style="background: #feca57;"></span>
+                        Retro Arcade (8-Bit Vàng)
+                    </button>
+                    <button class="preset-btn" data-preset="stealth">
+                        <span class="preset-dot" style="background: #888888;"></span>
+                        Stealth Shadow (Trắng/Xám)
+                    </button>
+                </div>
+            </section>
+
+            <!-- 3. DETAILED CUSTOMIZATION -->
+            <section>
+                <div class="section-title">3. Tùy chỉnh chi tiết (Fine-Tuning)</div>
+                
+                <div class="controls-grid">
+                    <!-- Text / Theme Color -->
+                    <div class="control-group">
+                        <label>Màu chữ BPM
+                            <span class="label-val" id="colorVal">Mặc định</span>
+                        </label>
+                        <div class="color-picker-row">
+                            <div class="color-input-wrapper">
+                                <input type="color" id="bpmColorPicker" value="#ffffff">
+                                <input type="text" id="bpmColorText" placeholder="AUTO" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ECG Color -->
+                    <div class="control-group">
+                        <label>Màu dây ECG
+                            <span class="label-val" id="ecgColorVal">Mặc định</span>
+                        </label>
+                        <div class="color-picker-row">
+                            <div class="color-input-wrapper">
+                                <input type="color" id="ecgColorPicker" value="#00ff87">
+                                <input type="text" id="ecgColorText" placeholder="AUTO" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Background color -->
+                    <div class="control-group">
+                        <label>Màu nền (OBS thường để trong suốt)</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="bgColorPicker" value="#000000">
+                            <input type="text" id="bgColorText" value="#000000" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Bg Opacity -->
+                    <div class="control-group">
+                        <label>Độ mờ nền: <span class="label-val" id="bgAlphaLabel">0%</span></label>
+                        <input type="range" id="bgAlphaInput" min="0" max="100" value="0">
+                    </div>
+
+                    <!-- Font picker -->
+                    <div class="control-group">
+                        <label>Phông chữ (Font family)</label>
+                        <select id="fontSelect">
+                            <option value="outfit">Outfit (Tròn trịa, hiện đại)</option>
+                            <option value="montserrat">Montserrat (Chữ dày, góc cạnh)</option>
+                            <option value="inter">Inter (Trung tính, thanh thoát)</option>
+                            <option value="jetbrains">JetBrains Mono (Dạng code số)</option>
+                            <option value="retro">Press Start 2P (Retro 8-Bit)</option>
+                        </select>
+                    </div>
+
+                    <!-- Scale factor -->
+                    <div class="control-group">
+                        <label>Tỷ lệ thu phóng: <span class="label-val" id="scaleLabel">1.0x</span></label>
+                        <input type="range" id="scaleInput" min="50" max="250" value="100">
+                    </div>
+
+                    <!-- ECG Line thickness -->
+                    <div class="control-group">
+                        <label>Độ dày nét ECG: <span class="label-val" id="ecgWidthLabel">2.5px</span></label>
+                        <input type="range" id="ecgWidthInput" min="10" max="60" value="25">
+                    </div>
+
+                    <!-- ECG Speed -->
+                    <div class="control-group">
+                        <label>Tốc độ sóng ECG: <span class="label-val" id="ecgSpeedLabel">1.0x</span></label>
+                        <input type="range" id="ecgSpeedInput" min="50" max="200" value="100">
+                    </div>
+
+                    <!-- Glow strength -->
+                    <div class="control-group">
+                        <label>Độ phát sáng LED: <span class="label-val" id="glowLabel">1.0x</span></label>
+                        <input type="range" id="glowInput" min="0" max="30" value="10">
+                    </div>
+
+                    <!-- Refresh speed -->
+                    <div class="control-group">
+                        <label>Tần suất cập nhật: <span class="label-val" id="refreshLabel">250ms</span></label>
+                        <input type="range" id="refreshInput" min="100" max="1500" step="50" value="250">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. TOGGLE SWITCHES -->
+            <section>
+                <div class="section-title">4. Công tắc chức năng (Toggles)</div>
+                <div class="toggles-list">
+                    <div class="toggle-row">
+                        <span class="toggle-label">Đổi màu động theo nhịp tim</span>
+                        <label class="switch">
+                            <input type="checkbox" id="dynamicToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-row">
+                        <span class="toggle-label">Kiểu icon Tim: Viền (Outline)</span>
+                        <label class="switch">
+                            <input type="checkbox" id="heartOutlineToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-row">
+                        <span class="toggle-label">Ẩn hoàn toàn Icon Tim</span>
+                        <label class="switch">
+                            <input type="checkbox" id="heartHideToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-row">
+                        <span class="toggle-label">Hiển thị dòng chữ Trạng thái</span>
+                        <label class="switch">
+                            <input type="checkbox" id="statusToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-row" style="grid-column: span 2;">
+                        <span class="toggle-label">Vẽ lưới nền điện tâm đồ (ECG Grid)</span>
+                        <label class="switch">
+                            <input type="checkbox" id="gridToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- RIGHT PANEL: PREVIEW & SIMULATOR -->
+        <div class="preview-sticky-panel">
+            <!-- LIVE PREVIEW CONTAINER -->
+            <div class="preview-card">
+                <div class="preview-header">
+                    <div class="preview-badge">
+                        <span class="preview-badge-dot"></span>
+                        <span>Trực quan Preview</span>
+                    </div>
+                    <span class="preview-dimensions" id="dimsLabel">Kích thước ~ 360x220</span>
+                </div>
+                <div class="iframe-container">
+                    <iframe id="previewFrame" title="Overlay Live Preview"></iframe>
+                </div>
+                <div class="instructions-hint">
+                    💡 Mẹo OBS: OBS Browser Source nên được tick "Refresh browser when scene becomes active". Nền đen kẻ ô ở trên là trong suốt trong OBS.
                 </div>
             </div>
 
-            <div class="row" style="margin-top: 8px;">
-                <div>
-                    <label for="bgAlphaInput">Độ trong suốt nền (0–100%)</label>
-                    <input type="number" id="bgAlphaInput" min="0" max="100" value="0" />
+            <!-- SIMULATION SLIDER -->
+            <div class="sim-card">
+                <div class="sim-title-row">
+                    <div class="sim-title">
+                        <svg style="width: 18px; height: 18px; fill: currentColor;" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                        </svg>
+                        Trình mô phỏng nhịp tim
+                    </div>
+                    <div class="sim-val"><span id="simBpmText">75</span> <span style="font-size: 11px;">BPM</span></div>
                 </div>
-                <div>
-                    <label for="refreshInput">Refresh interval (ms)</label>
-                    <input type="number" id="refreshInput" min="100" max="2000" step="50" value="250" />
+                <input type="range" id="simBpmInput" min="45" max="190" value="75" style="accent-color: #ec4899;">
+                <div class="instructions-hint" style="color: #f472b6;">
+                    Kéo thanh trượt để test độ phồng của số, tốc độ nhịp tim và chế độ đổi màu tự động đổi sang Vàng/Đỏ khi nhịp tim tăng cao!
                 </div>
             </div>
 
-            <div class="checkbox-row">
-                <input type="checkbox" id="statusCheckbox" checked />
-                <label for="statusCheckbox" style="margin: 0;">Hiển thị status ("Connected")</label>
-            </div>
-
-            <div class="url-group">
-                <h2>3. URL cho OBS Browser</h2>
-                <div class="url-input-row">
-                    <input type="text" id="urlOutput" readonly />
-                    <button id="copyBtn" type="button">Copy</button>
+            <!-- URL GENERATOR -->
+            <div class="url-box">
+                <div class="section-title" style="border-left-color: #ec4899; color: #f472b6; font-size: 13px;">Đường dẫn dùng cho OBS</div>
+                <div class="url-row">
+                    <input type="text" class="url-output" id="urlOutput" readonly>
+                    <button class="btn-copy" id="btnCopy">Copy</button>
                 </div>
-                <div class="hint">
-                    Dán URL này vào <strong>OBS → Browser Source → URL</strong>. Có thể chỉnh width/height trong OBS theo ý bạn.
+                <div class="instructions-hint">
+                    Dán link này vào nguồn <strong>Browser (Trình duyệt)</strong> của OBS. Để trống các ô màu để màu sắc tự thích ứng đổi theo nhịp tim.
                 </div>
             </div>
         </div>
+    </main>
 
-        <div class="card preview-card">
-            <div class="preview-header">
-                <div class="pill">
-                    <span class="pill-dot"></span>
-                    <span>Preview overlay</span>
-                </div>
-                <span class="small" id="previewSizeLabel">Preview ~400×250</span>
-            </div>
-            <div class="preview-frame-wrapper">
-                <iframe id="previewFrame" title="Overlay preview"></iframe>
-            </div>
-            <div class="hint">
-                Nếu preview không động, hãy chắc chắn là server <code>node index.js</code> đang chạy và đồng hồ đã gửi nhịp tim.
-            </div>
-        </div>
+    <!-- CLIPBOARD TOAST NOTIFICATION -->
+    <div class="toast-notify" id="toastNotify">
+        <svg style="width: 20px; height: 20px; fill: currentColor;" viewBox="0 0 24 24">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+        </svg>
+        <span>Đã sao chép liên kết vào Clipboard!</span>
     </div>
 
     <script>
-        const styleSelect = document.getElementById('styleSelect');
-        const layoutSelect = document.getElementById('layoutSelect');
-        const colorInput = document.getElementById('colorInput');
-        const bgColorInput = document.getElementById('bgColorInput');
+        // DOM Nodes
+        const styleOptions = document.querySelectorAll('.style-option');
+        const presetButtons = document.querySelectorAll('.preset-btn');
+        const bpmColorPicker = document.getElementById('bpmColorPicker');
+        const bpmColorText = document.getElementById('bpmColorText');
+        const ecgColorPicker = document.getElementById('ecgColorPicker');
+        const ecgColorText = document.getElementById('ecgColorText');
+        const bgColorPicker = document.getElementById('bgColorPicker');
+        const bgColorText = document.getElementById('bgColorText');
+        
         const bgAlphaInput = document.getElementById('bgAlphaInput');
+        const bgAlphaLabel = document.getElementById('bgAlphaLabel');
+        const fontSelect = document.getElementById('fontSelect');
+        const scaleInput = document.getElementById('scaleInput');
+        const scaleLabel = document.getElementById('scaleLabel');
+        const ecgWidthInput = document.getElementById('ecgWidthInput');
+        const ecgWidthLabel = document.getElementById('ecgWidthLabel');
+        const ecgSpeedInput = document.getElementById('ecgSpeedInput');
+        const ecgSpeedLabel = document.getElementById('ecgSpeedLabel');
+        const glowInput = document.getElementById('glowInput');
+        const glowLabel = document.getElementById('glowLabel');
         const refreshInput = document.getElementById('refreshInput');
-        const statusCheckbox = document.getElementById('statusCheckbox');
-        const urlOutput = document.getElementById('urlOutput');
-        const copyBtn = document.getElementById('copyBtn');
+        const refreshLabel = document.getElementById('refreshLabel');
+
+        const dynamicToggle = document.getElementById('dynamicToggle');
+        const heartOutlineToggle = document.getElementById('heartOutlineToggle');
+        const heartHideToggle = document.getElementById('heartHideToggle');
+        const statusToggle = document.getElementById('statusToggle');
+        const gridToggle = document.getElementById('gridToggle');
+
         const previewFrame = document.getElementById('previewFrame');
+        const dimsLabel = document.getElementById('dimsLabel');
+        const simBpmInput = document.getElementById('simBpmInput');
+        const simBpmText = document.getElementById('simBpmText');
+        const urlOutput = document.getElementById('urlOutput');
+        const btnCopy = document.getElementById('btnCopy');
+        const toastNotify = document.getElementById('toastNotify');
 
-        function rgbToHex(r, g, b) {
-            return [r, g, b]
-                .map(x => {
-                    const h = x.toString(16);
-                    return h.length === 1 ? '0' + h : h;
-                })
-                .join('');
+        const serverStatusText = document.getElementById('serverStatusText');
+
+        // State variables
+        let selectedStyle = 'default';
+        let customBpmColor = null; // null means auto/dynamic
+        let customEcgColor = null; // null means auto
+
+        // Layout presets/dimensions mapping for preview label
+        const styleDimsMap = {
+            'default': '360 × 230',
+            'minimal': '260 × 160',
+            'number-pulsoid': '260 × 160',
+            'compact': '420 × 120',
+            'badge': '180 × 90',
+            'gauge': '220 × 220',
+            'bar': '360 × 120',
+            'ticker': '450 × 110',
+            'ecg-only': '380 × 130',
+            'cyber-ring': '220 × 220',
+            'glitch': '360 × 230',
+            'dashboard': '240 × 180'
+        };
+
+        // Initialize Settings
+        function init() {
+            // Style Selection Click Handler
+            styleOptions.forEach(opt => {
+                opt.addEventListener('click', () => {
+                    styleOptions.forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    selectedStyle = opt.dataset.style;
+                    
+                    // Display recommended dimensions
+                    dimsLabel.innerText = `Kích thước ~ ${styleDimsMap[selectedStyle] || '300 × 200'}`;
+                    buildUrl();
+                });
+            });
+
+            // Preset Buttons Click Handler
+            presetButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    applyPreset(btn.dataset.preset);
+                });
+            });
+
+            // Color Pickers Input Handlers
+            bpmColorPicker.addEventListener('input', (e) => {
+                customBpmColor = e.target.value.substring(1);
+                bpmColorText.value = `#${customBpmColor}`;
+                document.getElementById('colorVal').innerText = `#${customBpmColor}`;
+                buildUrl();
+            });
+
+            ecgColorPicker.addEventListener('input', (e) => {
+                customEcgColor = e.target.value.substring(1);
+                ecgColorText.value = `#${customEcgColor}`;
+                document.getElementById('ecgColorVal').innerText = `#${customEcgColor}`;
+                buildUrl();
+            });
+
+            bgColorPicker.addEventListener('input', (e) => {
+                bgColorText.value = e.target.value;
+                buildUrl();
+            });
+
+            // Slider update labels & URL rebuild
+            bgAlphaInput.addEventListener('input', (e) => {
+                bgAlphaLabel.innerText = `${e.target.value}%`;
+                buildUrl();
+            });
+
+            scaleInput.addEventListener('input', (e) => {
+                const val = (e.target.value / 100).toFixed(1);
+                scaleLabel.innerText = `${val}x`;
+                buildUrl();
+            });
+
+            ecgWidthInput.addEventListener('input', (e) => {
+                const val = (e.target.value / 10).toFixed(1);
+                ecgWidthLabel.innerText = `${val}px`;
+                buildUrl();
+            });
+
+            ecgSpeedInput.addEventListener('input', (e) => {
+                const val = (e.target.value / 100).toFixed(1);
+                ecgSpeedLabel.innerText = `${val}x`;
+                buildUrl();
+            });
+
+            glowInput.addEventListener('input', (e) => {
+                const val = (e.target.value / 10).toFixed(1);
+                glowLabel.innerText = `${val}x`;
+                buildUrl();
+            });
+
+            refreshInput.addEventListener('input', (e) => {
+                refreshLabel.innerText = `${e.target.value}ms`;
+                buildUrl();
+            });
+
+            // Font Select
+            fontSelect.addEventListener('change', buildUrl);
+
+            // Toggles
+            dynamicToggle.addEventListener('change', buildUrl);
+            heartOutlineToggle.addEventListener('change', (e) => {
+                if (e.target.checked) heartHideToggle.checked = false;
+                buildUrl();
+            });
+            heartHideToggle.addEventListener('change', (e) => {
+                if (e.target.checked) heartOutlineToggle.checked = false;
+                buildUrl();
+            });
+            statusToggle.addEventListener('change', buildUrl);
+            gridToggle.addEventListener('change', buildUrl);
+
+            // Copy OBS Link
+            btnCopy.addEventListener('click', () => {
+                urlOutput.select();
+                urlOutput.setSelectionRange(0, 99999);
+                navigator.clipboard.writeText(urlOutput.value).then(() => {
+                    toastNotify.classList.add('show');
+                    setTimeout(() => {
+                        toastNotify.classList.remove('show');
+                    }, 2500);
+                }).catch(() => {
+                    // Fallback
+                    try {
+                        document.execCommand('copy');
+                        toastNotify.classList.add('show');
+                        setTimeout(() => toastNotify.classList.remove('show'), 2500);
+                    } catch (e) {}
+                });
+            });
+
+            // Simulator Realtime Slider Updates
+            simBpmInput.addEventListener('input', (e) => {
+                const val = e.target.value;
+                simBpmText.innerText = val;
+                
+                // Transmit simulated heart rate value down to preview iframe
+                if (previewFrame.contentWindow) {
+                    previewFrame.contentWindow.postMessage({
+                        type: 'SIMULATE_BPM',
+                        bpm: val
+                    }, '*');
+                }
+            });
+
+            // Once iframe finishes loading, send initial mock BPM
+            previewFrame.addEventListener('load', () => {
+                setTimeout(() => {
+                    if (previewFrame.contentWindow) {
+                        previewFrame.contentWindow.postMessage({
+                            type: 'SIMULATE_BPM',
+                            bpm: simBpmInput.value
+                        }, '*');
+                    }
+                }, 400);
+            });
+
+            // Server connection check
+            checkServerStatus();
+            setInterval(checkServerStatus, 5000);
+
+            // Trigger initial URL compile
+            buildUrl();
         }
 
-        function parseCssColor(cssColor) {
-            const ctx = document.createElement('canvas').getContext('2d');
-            ctx.fillStyle = cssColor;
-            const computed = ctx.fillStyle; // e.g. rgb(0, 0, 0)
-            const m = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
-            if (!m) return '000000';
-            const r = parseInt(m[1], 10);
-            const g = parseInt(m[2], 10);
-            const b = parseInt(m[3], 10);
-            return rgbToHex(r, g, b);
+        // Preset Apply Settings
+        function applyPreset(presetName) {
+            // Default reset first
+            dynamicToggle.checked = true;
+            heartOutlineToggle.checked = false;
+            heartHideToggle.checked = false;
+            fontSelect.value = 'outfit';
+            scaleInput.value = '100';
+            scaleLabel.innerText = '1.0x';
+            ecgWidthInput.value = '25';
+            ecgWidthLabel.innerText = '2.5px';
+            ecgSpeedInput.value = '100';
+            ecgSpeedLabel.innerText = '1.0x';
+            glowInput.value = '10';
+            glowLabel.innerText = '1.0x';
+
+            customBpmColor = null;
+            customEcgColor = null;
+            bpmColorText.value = 'AUTO';
+            ecgColorText.value = 'AUTO';
+            document.getElementById('colorVal').innerText = 'Mặc định';
+            document.getElementById('ecgColorVal').innerText = 'Mặc định';
+
+            if (presetName === 'cyberpunk') {
+                dynamicToggle.checked = false;
+                customBpmColor = 'ff0055'; // Pink Neon
+                customEcgColor = '00f2fe'; // Cyan Neon
+                bpmColorPicker.value = '#ff0055';
+                ecgColorPicker.value = '#00f2fe';
+                bpmColorText.value = '#FF0055';
+                ecgColorText.value = '#00F2FE';
+                document.getElementById('colorVal').innerText = '#FF0055';
+                document.getElementById('ecgColorVal').innerText = '#00F2FE';
+                fontSelect.value = 'jetbrains';
+                glowInput.value = '22'; // High glow
+                glowLabel.innerText = '2.2x';
+                ecgWidthInput.value = '30';
+                ecgWidthLabel.innerText = '3.0px';
+            } else if (presetName === 'valorant') {
+                dynamicToggle.checked = false;
+                customBpmColor = 'ff4655'; // Valorant Red
+                customEcgColor = 'ff4655';
+                bpmColorPicker.value = '#ff4655';
+                ecgColorPicker.value = '#ff4655';
+                bpmColorText.value = '#FF4655';
+                ecgColorText.value = '#FF4655';
+                document.getElementById('colorVal').innerText = '#FF4655';
+                document.getElementById('ecgColorVal').innerText = '#FF4655';
+                fontSelect.value = 'montserrat';
+                glowInput.value = '12';
+                glowLabel.innerText = '1.2x';
+            } else if (presetName === 'emerald') {
+                dynamicToggle.checked = false;
+                customBpmColor = '00ff87'; // Emerald green
+                customEcgColor = '00ff87';
+                bpmColorPicker.value = '#00ff87';
+                ecgColorPicker.value = '#00ff87';
+                bpmColorText.value = '#00FF87';
+                ecgColorText.value = '#00FF87';
+                document.getElementById('colorVal').innerText = '#00FF87';
+                document.getElementById('ecgColorVal').innerText = '#00FF87';
+                glowInput.value = '18';
+                glowLabel.innerText = '1.8x';
+            } else if (presetName === 'retro') {
+                dynamicToggle.checked = false;
+                customBpmColor = 'feca57'; // arcade yellow
+                customEcgColor = '10ac84'; // retro mint green
+                bpmColorPicker.value = '#feca57';
+                ecgColorPicker.value = '#10ac84';
+                bpmColorText.value = '#FECA57';
+                ecgColorText.value = '#10AC84';
+                document.getElementById('colorVal').innerText = '#FECA57';
+                document.getElementById('ecgColorVal').innerText = '#10AC84';
+                fontSelect.value = 'retro';
+                glowInput.value = '0'; // no neon glow for flat retro look
+                glowLabel.innerText = '0.0x';
+                ecgWidthInput.value = '40'; // chunkier 8bit line
+                ecgWidthLabel.innerText = '4.0px';
+                ecgSpeedInput.value = '80'; // slower speed
+                ecgSpeedLabel.innerText = '0.8x';
+            } else if (presetName === 'stealth') {
+                dynamicToggle.checked = false;
+                customBpmColor = 'e2e8f0'; // slate white
+                customEcgColor = '4b5563'; // dark gray ecg
+                bpmColorPicker.value = '#e2e8f0';
+                ecgColorPicker.value = '#4b5563';
+                bpmColorText.value = '#E2E8F0';
+                ecgColorText.value = '#4B5563';
+                document.getElementById('colorVal').innerText = '#E2E8F0';
+                document.getElementById('ecgColorVal').innerText = '#4B5563';
+                fontSelect.value = 'inter';
+                glowInput.value = '4'; // very faint glow
+                glowLabel.innerText = '0.4x';
+                ecgWidthInput.value = '15';
+                ecgWidthLabel.innerText = '1.5px';
+            }
+
+            buildUrl();
         }
 
+        // Build output parameters URL
         function buildUrl() {
-            const base = `${location.origin}/overlay`;
+            const base = `${window.location.origin}/overlay`;
             const params = new URLSearchParams();
 
-            const style = styleSelect.value;
-            if (style && style !== 'default') {
-                params.set('style', style);
+            // 1. Style layout
+            if (selectedStyle && selectedStyle !== 'default') {
+                params.set('style', selectedStyle);
             }
 
-            const layout = layoutSelect.value;
-            if (layout && layout !== 'default') {
-                params.set('layout', layout);
+            // 2. Custom BPM Color (if set)
+            if (customBpmColor) {
+                params.set('color', customBpmColor.toLowerCase());
             }
 
-            // Màu chữ BPM
-            const colorHex = parseCssColor(colorInput.value);
-            if (colorHex.toLowerCase() !== 'ffffff') {
-                params.set('color', colorHex);
+            // 3. Custom ECG Color (if set)
+            if (customEcgColor) {
+                params.set('ecg_color', customEcgColor.toLowerCase());
             }
 
-            // Nền: convert sang ARGB hex (alpha trước, rồi rrggbb)
-            const bgHex = parseCssColor(bgColorInput.value);
-            const alphaPercent = Math.min(Math.max(parseInt(bgAlphaInput.value || '0', 10), 0), 100);
-            if (alphaPercent > 0) {
-                const a = Math.round((alphaPercent / 100) * 255);
-                const aHex = a.toString(16).padStart(2, '0');
-                params.set('bg', `${aHex}${bgHex}`);
+            // 4. Background Color (ARGB Hex format: alpha + rgb hex)
+            const bgHex = bgColorPicker.value.substring(1);
+            const alphaPct = parseInt(bgAlphaInput.value, 10);
+            if (alphaPct > 0) {
+                const alphaVal = Math.round((alphaPct / 100) * 255);
+                const alphaHex = alphaVal.toString(16).padStart(2, '0');
+                params.set('bg', `${alphaHex}${bgHex}`);
             }
 
-            // Status
-            if (!statusCheckbox.checked) {
-                params.set('status', 'off');
+            // 5. Font select
+            if (fontSelect.value !== 'outfit') {
+                params.set('font', fontSelect.value);
             }
 
-            // Refresh interval (chỉ set nếu khác default)
-            const refresh = parseInt(refreshInput.value || '250', 10);
-            if (!isNaN(refresh) && refresh !== 250) {
-                params.set('interval', String(refresh));
+            // 6. Scale factor (omit if default 100%)
+            const scalePct = parseInt(scaleInput.value, 10);
+            if (scalePct !== 100) {
+                params.set('scale', (scalePct / 100).toFixed(2));
             }
 
-            const url = params.toString() ? `${base}?${params.toString()}` : base;
-            urlOutput.value = url;
-            previewFrame.src = url;
+            // 7. ECG line properties
+            const ecgWidthVal = parseFloat((ecgWidthInput.value / 10).toFixed(1));
+            if (ecgWidthVal !== 2.5) {
+                params.set('ecg_width', String(ecgWidthVal));
+            }
+
+            const ecgSpeedVal = parseFloat((ecgSpeedInput.value / 100).toFixed(1));
+            if (ecgSpeedVal !== 1.0) {
+                params.set('ecg_speed', String(ecgSpeedVal));
+            }
+
+            // 8. Glow multiplier
+            const glowVal = parseFloat((glowInput.value / 10).toFixed(1));
+            if (glowVal !== 1.0) {
+                params.set('glow', String(glowVal));
+            }
+
+            // 9. Update intervals
+            const refreshVal = parseInt(refreshInput.value, 10);
+            if (refreshVal !== 250) {
+                params.set('interval', String(refreshVal));
+            }
+
+            // 10. Toggles status
+            if (!dynamicToggle.checked) {
+                params.set('dynamic', 'off');
+            }
+
+            if (heartOutlineToggle.checked) {
+                params.set('heart_style', 'outline');
+            } else if (heartHideToggle.checked) {
+                params.set('heart_style', 'hide');
+            }
+
+            if (statusToggle.checked) {
+                params.set('status', 'on');
+            }
+
+            if (gridToggle.checked) {
+                params.set('grid', 'on');
+            }
+
+            // Generate complete URL & load into iframe
+            const finalUrl = params.toString() ? `${base}?${params.toString()}` : base;
+            urlOutput.value = finalUrl;
+            
+            // Set URL into preview frame
+            previewFrame.src = finalUrl;
         }
 
-        styleSelect.addEventListener('change', buildUrl);
-        layoutSelect.addEventListener('change', buildUrl);
-        colorInput.addEventListener('input', buildUrl);
-        bgColorInput.addEventListener('input', buildUrl);
-        bgAlphaInput.addEventListener('input', buildUrl);
-        refreshInput.addEventListener('input', buildUrl);
-        statusCheckbox.addEventListener('change', buildUrl);
-
-        copyBtn.addEventListener('click', () => {
-            urlOutput.select();
-            urlOutput.setSelectionRange(0, 99999);
+        // Fetch Node server status
+        async function checkServerStatus() {
             try {
-                document.execCommand('copy');
-            } catch (e) {
-                // ignore
+                const res = await fetch('/status');
+                const data = await res.json();
+                
+                const headerStatus = document.getElementById('serverStatus');
+                const pulseDot = headerStatus.querySelector('.status-pulse-dot');
+                
+                if (data.watchConnected) {
+                    serverStatusText.innerHTML = `Connected (BPM: ${data.lastBpm})`;
+                    headerStatus.style.background = 'rgba(16, 185, 129, 0.1)';
+                    headerStatus.style.borderColor = 'rgba(16, 185, 129, 0.2)';
+                    serverStatusText.style.color = '#34d399';
+                    pulseDot.style.background = '#10b981';
+                } else {
+                    serverStatusText.innerHTML = `Server Running (Đợi Watch kết nối tại ${data.serverIp}:${data.serverPort})`;
+                    headerStatus.style.background = 'rgba(99, 102, 241, 0.1)';
+                    headerStatus.style.borderColor = 'rgba(99, 102, 241, 0.2)';
+                    serverStatusText.style.color = '#a5b4fc';
+                    pulseDot.style.background = '#6366f1';
+                }
+            } catch (err) {
+                serverStatusText.innerHTML = 'Server Offline';
+                const headerStatus = document.getElementById('serverStatus');
+                const pulseDot = headerStatus.querySelector('.status-pulse-dot');
+                headerStatus.style.background = 'rgba(239, 68, 68, 0.1)';
+                headerStatus.style.borderColor = 'rgba(239, 68, 68, 0.2)';
+                serverStatusText.style.color = '#f87171';
+                pulseDot.style.background = '#ef4444';
             }
-        });
+        }
 
-        // Khởi tạo lần đầu
-        buildUrl();
+        // Run initializer on window load
+        window.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
 </html>
-
-
